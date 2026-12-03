@@ -329,14 +329,36 @@ class AgenteTriaje:
 
 
 def _preguntar_en_consola(preguntas: list[str]) -> str:
-    print("\nEl agente duda. Pregunte a quien llama:")
+    print("\n  El agente necesita más datos. Pregunte a quien llama:")
     for p in preguntas:
-        print(f"  - {p}")
-    return input("Respuesta: ")
+        print(f"    - {p}")
+    return input("\n  Respuesta de quien llama: ")
+
+
+def tarjeta(res: dict) -> str:
+    """Resultado legible para el operador (y para la demo)."""
+    if res["tipo_id"] is None:
+        return "\n  No es una emergencia sanitaria: no se activa ningún recurso.\n"
+    lineas = [
+        "",
+        f"  TIPO        {res['tipo']} (tipo {res['tipo_id']})",
+        f"  PRIORIDAD   {res['prioridad'].upper()}",
+        f"  MÉDICO      {'Sí' if res['requiere_medico'] else 'No'}",
+        f"  LLEGADA     en {res['tiempo_objetivo_min']} minutos como máximo",
+        f"  MOTIVO      {res['razon']}",
+    ]
+    if res["dudoso"]:
+        lineas.append("  AVISO       Clasificación dudosa: se ha elegido el tipo más urgente.")
+    lineas.append(f"  ({res['latencia_s']:.1f} s)")
+    return "\n".join(lineas) + "\n"
 
 
 if __name__ == "__main__":
     if len(sys.argv) < 2:
-        sys.exit('Uso: python 2_2_triage/agente.py "relato del operador"')
-    resultado = AgenteTriaje().triar(" ".join(sys.argv[1:]), responder=_preguntar_en_consola)
-    print(json.dumps(resultado, ensure_ascii=False, indent=2, default=str))
+        sys.exit('Uso: python 2_2_triage/agente.py "relato del operador"  [--json]')
+    argumentos = [a for a in sys.argv[1:] if a != "--json"]
+    resultado = AgenteTriaje().triar(" ".join(argumentos), responder=_preguntar_en_consola)
+    if "--json" in sys.argv:
+        print(json.dumps(resultado, ensure_ascii=False, indent=2, default=str))
+    else:
+        print(tarjeta(resultado))

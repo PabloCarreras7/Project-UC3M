@@ -1,0 +1,2 @@
+metodo,fecha,relatos,infra_triaje_pct,infra_triaje_n,infra_triaje_en_alta_pct,sobre_triaje_pct,acierto_tipo_pct,acierto_claras_pct,acierto_ambiguas_antes_pct,acierto_ambiguas_despues_pct,fuera_catalogo_detectados,pregunta_pct,latencia_media_s,latencia_p95_s,coste_medio_usd,coste_por_1000_usd
+sin_llm,2026-12-03 10:09,141,8.3,11,12.8,12.8,61.7,69.2,37.5,37.5,0/8,0.0,0.001,0.003,0.0,0.0

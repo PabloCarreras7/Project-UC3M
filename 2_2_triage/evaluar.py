@@ -92,6 +92,7 @@ def main() -> None:
         nombre = f"llm_{agente.modelo}"
 
     prioridad = agente.por_id["prioridad"]
+    print(f"Evaluando {len(relatos)} relatos con {nombre}...", flush=True)
     filas = []
     for i, r in enumerate(relatos.itertuples(), 1):
         respuesta = r.respuesta_alertante or SIN_RESPUESTA
@@ -107,8 +108,8 @@ def main() -> None:
             "tokens_entrada": res["tokens_entrada"], "tokens_cache_leidos": res["tokens_cache_leidos"],
             "tokens_salida": res["tokens_salida"],
         })
-        if i % 20 == 0:
-            print(f"{i}/{len(relatos)}")
+        print(f"{i}/{len(relatos)} {r.relato_id} esperado {r.tipo_id_esperado} -> {res['tipo_id']} "
+              f"({res['latencia_s']:.1f} s{', preguntó' if res['pregunto'] else ''})", flush=True)
         if args.pausa:
             time.sleep(args.pausa)
 

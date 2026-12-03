@@ -9,10 +9,9 @@ Además, como contexto: acierto del tipo, sobre-triaje, cuántas veces pregunta 
 si acierta más después de preguntar.
 
 Uso:
-    python 2_2_triage/evaluar.py --metodo sin_llm
-    python 2_2_triage/evaluar.py --metodo llm                      # Gemini 3.8 Flash
-    python 2_2_triage/evaluar.py --metodo llm --limite 20 --pausa 5   # prueba corta
-    python 2_2_triage/evaluar.py --metodo llm --modelo claude-sonnet-5-5
+    python 2_2_triage/evaluar.py --pausa 5                         # Gemini 3.1 Flash-Lite
+    python 2_2_triage/evaluar.py --limite 20 --pausa 5             # prueba corta
+    python 2_2_triage/evaluar.py --modelo claude-sonnet-5-5
 """
 from __future__ import annotations
 
@@ -69,8 +68,8 @@ def metricas(df: pd.DataFrame) -> dict:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--metodo", choices=["llm", "sin_llm"], default="llm")
-    ap.add_argument("--modelo", default=None, help="Solo para --metodo llm")
+    ap.add_argument("--metodo", choices=["llm"], default="llm", help=argparse.SUPPRESS)  # compatibilidad
+    ap.add_argument("--modelo", default=None, help="Por defecto, el de agente.MODELO")
     ap.add_argument("--limite", type=int, default=None, help="Evaluar solo N relatos (muestra estratificada)")
     ap.add_argument("--pausa", type=float, default=0,
                     help="Segundos de espera entre relatos, para no pasar el límite del plan gratuito. "
@@ -87,13 +86,9 @@ def main() -> None:
             for _, g in relatos.groupby("dificultad")
         ]).sort_values("relato_id")
 
-    if args.metodo == "sin_llm":
-        from sin_llm import VecinoMasCercano
-        agente, nombre = VecinoMasCercano(), "sin_llm"
-    else:
-        from agente import AgenteTriaje, MODELO
-        agente = AgenteTriaje(modelo=args.modelo or MODELO)
-        nombre = f"llm_{agente.modelo}"
+    from agente import AgenteTriaje, MODELO
+    agente = AgenteTriaje(modelo=args.modelo or MODELO)
+    nombre = f"llm_{agente.modelo}"
 
     prioridad = agente.por_id["prioridad"]
     print(f"Evaluando {len(relatos)} relatos con {nombre}...", flush=True)

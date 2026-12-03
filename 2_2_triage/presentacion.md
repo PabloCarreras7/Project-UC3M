@@ -7,7 +7,7 @@ los consejos de Bluetab en la reunión anterior.
 |---|---|---|
 | Partir el texto | Una fila por tipo en el catálogo, con descripción, señales clave y ejemplos | — |
 | Dónde vive el catálogo | CSV con una columna de ejemplos (consejo de Bluetab), entero en el prompt | — |
-| Arquitectura | A: una llamada al LLM. Se compara con una referencia sin LLM (vecino más cercano) | Qué modelo (Sonnet o Haiku) |
+| Arquitectura | A: una llamada al LLM (Gemini 3.1 Flash-Lite con el plan gratuito) | Si probar un modelo más potente |
 | Relato ambiguo | El agente propone hasta dos preguntas al operador (consejo de Bluetab). Si sigue la duda, el tipo más urgente marcado como dudoso | — |
 | Datos sintéticos | Basados en el Manual de Procedimientos de SAMUR-PC, con la fuente en cada fila; ejemplos y evaluación separados | — |
 | Métricas | Infra-triaje, coste y latencia (consejo de Bluetab) | — |

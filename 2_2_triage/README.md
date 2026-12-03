@@ -73,37 +73,26 @@ Las tres métricas que pidió Bluetab:
 Como contexto se dan también el acierto del tipo, el sobre-triaje, cuántas
 veces pregunta y si acierta más después de preguntar.
 
-**Referencia sin LLM** (`sin_llm.py`): vecino más cercano con TF-IDF sobre los
-ejemplos del catálogo. No pregunta y no cuesta nada. Sirve para medir cuánto
-aporta el LLM.
-
 ### Resultados
 
-| Método | Infra-triaje | Infra-triaje en alta | Acierto tipo | Fuera de catálogo detectados | Latencia media | Coste / 1.000 relatos |
-|---|---|---|---|---|---|---|
-| Sin LLM | 8,3 % (11) | 12,8 % | 61,7 % | 0/8 | 0,001 s | 0 $ |
-| LLM (Gemini 3.8 Flash) | pendiente | | | | | |
-| LLM (Claude Sonnet 5.5) | pendiente | | | | | |
-
-La referencia sin LLM falla en lo que más importa: confunde un ictus con una
-intoxicación etílica, un atropello con una caída o un parto en curso con una
-caída casual, y no reconoce ninguno de los relatos que no son emergencias. Es
-el listón que el agente tiene que superar.
+| Modelo | Infra-triaje | Infra-triaje en alta | Acierto tipo | Latencia media | Coste / 1.000 relatos |
+|---|---|---|---|---|---|
+| Gemini 3.1 Flash-Lite | pendiente | | | | |
 
 **Sobre el coste.** Con el plan gratuito de Gemini no se paga nada, pero la
 evaluación calcula el coste con el precio de pago del modelo, que es lo que
-costaría en producción. El precio de Gemini 3.8 Flash es de lanzamiento y se
-duplica el 1 de enero de 2027.
+costaría en producción.
 
 ## Cómo ejecutarlo
 
 ```
 pip install -r requirements.txt
-python 2_2_triage/test_agente.py                             # pruebas, sin API
-python 2_2_triage/evaluar.py --metodo sin_llm                # referencia, sin API
-python 2_2_triage/evaluar.py --metodo llm --limite 20 --pausa 5   # prueba corta con Gemini
-python 2_2_triage/evaluar.py --metodo llm --pausa 5          # evaluación completa con Gemini
-python 2_2_triage/evaluar.py --metodo llm --modelo claude-sonnet-5-5
+python 2_2_triage/test_agente.py                    # pruebas, sin API
+python 2_2_triage/probar_conexion.py                # qué modelos responden con tu clave
+python 2_2_triage/agente.py "relato del operador"   # clasificar un relato
+python 2_2_triage/evaluar.py --limite 20 --pausa 5  # prueba corta
+python 2_2_triage/evaluar.py --pausa 5              # evaluación completa
+python 2_2_triage/evaluar.py --modelo claude-sonnet-5-5
 ```
 
 El proveedor se elige por el nombre del modelo. Las claves van en el `.env` de
@@ -111,7 +100,7 @@ la raíz (no se sube a GitHub):
 
 | Modelo | Clave | Dónde se saca |
 |---|---|---|
-| `gemini-3.8-flash` (por defecto) | `GEMINI_API_KEY` | Google AI Studio, plan gratuito |
+| `gemini-3.1-flash-lite` (por defecto) y otros `gemini-*` | `GEMINI_API_KEY` | Google AI Studio, plan gratuito |
 | `claude-*` | `ANTHROPIC_API_KEY` | Consola de Claude, de pago (la usa el caso 2.1) |
 | `grok-*` | `XAI_API_KEY` | Consola de xAI, de pago (aparte de la suscripción al chat) |
 
@@ -126,7 +115,7 @@ métricas y una fila en `resultados/resumen.csv`.
 ## Ficheros
 
 - `agente.py`: el agente (clase `AgenteTriaje`, método `triar`).
-- `sin_llm.py`: referencia sin LLM.
 - `evaluar.py`: evaluación y métricas.
+- `probar_conexion.py`: comprueba qué modelos responden con tu clave.
 - `test_agente.py`: pruebas con un cliente simulado, sin gastar API.
 - `presentacion.md`: decisiones de la propuesta tecnológica.

@@ -34,7 +34,8 @@ ROOT = AQUI.parent
 CATALOGO = AQUI / "datos" / "catalogo_agente.csv"
 load_dotenv(ROOT / ".env")
 
-MODELO = os.environ.get("TRIAJE_MODELO", "gemini-3.8-flash")
+# Flash-Lite: el que responde con el plan gratuito (los Flash grandes daban 503 por saturación).
+MODELO = os.environ.get("TRIAJE_MODELO", "gemini-3.1-flash-lite")
 MAX_PREGUNTAS = 2
 REINTENTOS = 5  # ante límites del plan gratuito o saturación del servidor
 ORDEN_PRIORIDAD = {"alta": 3, "media": 2, "baja": 1}

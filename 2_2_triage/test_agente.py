@@ -124,6 +124,33 @@ def test_gemini_sin_herramienta_lee_el_json_del_texto():
     assert r["tipo_id"] == 24 and r["prioridad"] == "alta"
 
 
+def test_reintento_no_cuenta_en_latencia():
+    import time as _time
+
+    import httpx
+    import openai
+
+    import agente as mod
+
+    class Saturado(ClienteCompatibleSimulado):
+        def __init__(self, salidas):
+            super().__init__(salidas)
+            self.fallos = 1
+
+        def create(self, **kw):
+            if self.fallos:
+                self.fallos -= 1
+                raise openai.APITimeoutError(request=httpx.Request("POST", "https://x"))
+            return super().create(**kw)
+
+    dormir, mod.time.sleep = mod.time.sleep, lambda s: None  # no esperar de verdad
+    try:
+        r = AgenteTriaje(modelo="gemini-3.1-flash-lite", cliente=Saturado([salida(23)])).triar("x")
+    finally:
+        mod.time.sleep = dormir
+    assert r["tipo_id"] == 23 and r["reintentos"] == 1 and r["latencia_s"] < 1
+
+
 if __name__ == "__main__":
     pruebas = [f for n, f in sorted(globals().items()) if n.startswith("test_")]
     for f in pruebas:

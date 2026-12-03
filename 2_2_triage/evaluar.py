@@ -63,6 +63,7 @@ def metricas(df: pd.DataFrame) -> dict:
         "latencia_p95_s": round(float(np.percentile(df.latencia_s, 95)), 3),
         "coste_medio_usd": round(df.coste_usd.mean(), 5),
         "coste_por_1000_usd": round(1000 * df.coste_usd.mean(), 2),
+        "reintentos_por_limites": int(df.reintentos.sum()),
     }
 
 
@@ -109,7 +110,7 @@ def main() -> None:
             "dudoso": res["dudoso"], "pregunto": res["pregunto"], "preguntas": " / ".join(res["preguntas"]), "razon": res["razon"],
             "llamadas": res["llamadas"], "latencia_s": res["latencia_s"], "coste_usd": res["coste_usd"],
             "tokens_entrada": res["tokens_entrada"], "tokens_cache_leidos": res["tokens_cache_leidos"],
-            "tokens_salida": res["tokens_salida"],
+            "tokens_salida": res["tokens_salida"], "reintentos": res.get("reintentos", 0),
         })
         print(f"{i}/{len(relatos)} {r.relato_id} esperado {r.tipo_id_esperado} -> {res['tipo_id']} "
               f"({res['latencia_s']:.1f} s{', preguntó' if res['pregunto'] else ''})", flush=True)

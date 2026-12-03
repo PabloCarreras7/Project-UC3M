@@ -36,6 +36,7 @@ load_dotenv(ROOT / ".env")
 
 MODELO = os.environ.get("TRIAJE_MODELO", "gemini-3.8-flash")
 MAX_PREGUNTAS = 2
+REINTENTOS = 5  # ante límites del plan gratuito o saturación del servidor
 ORDEN_PRIORIDAD = {"alta": 3, "media": 2, "baja": 1}
 
 # USD por millón de tokens: entrada, salida, escritura de caché (5 min), lectura de caché.
@@ -161,9 +162,9 @@ class AgenteTriaje:
             self.cliente = cliente
         elif url:
             from openai import OpenAI
-            # Reintenta si se pasa del límite por minuto del plan gratuito, y no espera
-            # más de 90 s a una respuesta. Con OPENAI_LOG=info se ve cada petición.
-            self.cliente = OpenAI(base_url=url, api_key=os.environ[clave], max_retries=4, timeout=90)
+            # Sin reintentos automáticos: los hace _llamar_compatible fuera del cronómetro,
+            # para que las esperas por el límite del plan gratuito no cuenten como latencia.
+            self.cliente = OpenAI(base_url=url, api_key=os.environ[clave], max_retries=0, timeout=90)
         else:
             import anthropic
             self.cliente = anthropic.Anthropic()
@@ -209,20 +210,34 @@ class AgenteTriaje:
             # Gemini 3 siempre razona y esos tokens cuentan como salida: se pide el mínimo
             # y se deja margen para que no corte la respuesta.
             extra = {"reasoning_effort": "low"}
-        t0 = time.perf_counter()
-        r = self.cliente.chat.completions.create(
-            model=self.modelo,
-            max_tokens=4000 if self.proveedor == "gemini" else 600,
-            messages=[{"role": "system", "content": self.sistema[0]["text"]},
-                      {"role": "user", "content": mensaje}],
-            tools=[{"type": "function", "function": {
-                "name": HERRAMIENTA["name"],
-                "description": HERRAMIENTA["description"],
-                "parameters": HERRAMIENTA["input_schema"],
-            }}],
-            tool_choice={"type": "function", "function": {"name": HERRAMIENTA["name"]}},
-            **extra,
-        )
+        import openai
+
+        transitorios = (openai.RateLimitError, openai.InternalServerError,
+                        openai.APITimeoutError, openai.APIConnectionError)
+        for intento in range(REINTENTOS + 1):
+            t0 = time.perf_counter()
+            try:
+                r = self.cliente.chat.completions.create(
+                    model=self.modelo,
+                    max_tokens=4000 if self.proveedor == "gemini" else 600,
+                    messages=[{"role": "system", "content": self.sistema[0]["text"]},
+                              {"role": "user", "content": mensaje}],
+                    tools=[{"type": "function", "function": {
+                        "name": HERRAMIENTA["name"],
+                        "description": HERRAMIENTA["description"],
+                        "parameters": HERRAMIENTA["input_schema"],
+                    }}],
+                    tool_choice={"type": "function", "function": {"name": HERRAMIENTA["name"]}},
+                    **extra,
+                )
+                break
+            except transitorios as e:
+                if intento == REINTENTOS:
+                    raise
+                espera = 2 ** (intento + 1)  # 2, 4, 8, 16... segundos, fuera del cronómetro
+                print(f"  aviso: {type(e).__name__}, reintento en {espera} s", flush=True)
+                time.sleep(espera)
+        # Latencia del intento que respondió; las esperas entre reintentos no cuentan.
         latencia = time.perf_counter() - t0
         msg = r.choices[0].message
         if msg.tool_calls:
@@ -237,6 +252,7 @@ class AgenteTriaje:
             "salida": self._normalizar(salida),
             "latencia_s": latencia,
             "coste_usd": coste_usd_compatible(self.modelo, r.usage),
+            "reintentos": intento,
             "tokens_entrada": r.usage.prompt_tokens,
             "tokens_cache_leidos": leido,
             "tokens_salida": r.usage.completion_tokens,
@@ -308,6 +324,7 @@ class AgenteTriaje:
             "tokens_entrada": sum(c["tokens_entrada"] for c in llamadas),
             "tokens_cache_leidos": sum(c["tokens_cache_leidos"] for c in llamadas),
             "tokens_salida": sum(c["tokens_salida"] for c in llamadas),
+            "reintentos": sum(c.get("reintentos", 0) for c in llamadas),
         }
 
 

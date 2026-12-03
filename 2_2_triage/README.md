@@ -84,6 +84,7 @@ aporta el LLM.
 | Sin LLM | 8,3 % (11) | 12,8 % | 61,7 % | 0/8 | 0,001 s | 0 $ |
 | LLM (Sonnet 5.5) | pendiente | | | | | |
 | LLM (Haiku 5.5) | pendiente | | | | | |
+| LLM (Grok) | pendiente | | | | | |
 
 La referencia sin LLM falla en lo que más importa: confunde un ictus con una
 intoxicación etílica, un atropello con una caída o un parto en curso con una
@@ -98,11 +99,18 @@ python 2_2_triage/test_agente.py                     # pruebas, sin API
 python 2_2_triage/evaluar.py --metodo sin_llm        # referencia, sin API
 python 2_2_triage/evaluar.py --metodo llm            # agente (Sonnet 5.5 por defecto)
 python 2_2_triage/evaluar.py --metodo llm --modelo claude-haiku-5-5
+python 2_2_triage/evaluar.py --metodo llm --modelo grok-4.3
 python 2_2_triage/evaluar.py --metodo llm --limite 20   # prueba corta
 ```
 
-El agente necesita `ANTHROPIC_API_KEY` en el `.env` de la raíz, igual que el
-caso 2.1. Cada evaluación escribe en `resultados/` las predicciones relato a
+El agente funciona con Claude o con Grok (xAI); el proveedor se elige por el
+nombre del modelo. Las claves van en el `.env` de la raíz:
+
+- Claude: `ANTHROPIC_API_KEY`, igual que el caso 2.1.
+- Grok: `XAI_API_KEY`, y `--modelo grok-4.3` (o el modelo que aparezca en la
+  consola de xAI). La API de Grok es aparte de la suscripción al chat de Grok.
+  Comprobad el nombre del modelo y su precio en la consola y, si no está en
+  `PRECIOS_GROK` de `agente.py`, añadidlo; si no, el coste sale vacío. Cada evaluación escribe en `resultados/` las predicciones relato a
 relato, sus métricas y una fila en `resultados/resumen.csv`.
 
 ## Ficheros

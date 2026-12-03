@@ -8,8 +8,12 @@ Si el modelo duda, propone hasta dos preguntas para el operador. Con la
 respuesta de quien llama se vuelve a clasificar una vez. Si sigue la duda,
 se elige el candidato más urgente y el resultado se marca como dudoso.
 
+Funciona con Claude (ANTHROPIC_API_KEY) o con Grok de xAI (XAI_API_KEY).
+El proveedor se elige por el nombre del modelo: si empieza por "grok", xAI.
+
 Uso:
     python 2_2_triage/agente.py "Hombre de 60 años con dolor en el pecho"
+    TRIAJE_MODELO=grok-4.3 python 2_2_triage/agente.py "..."
 """
 from __future__ import annotations
 
@@ -38,6 +42,15 @@ PRECIOS = {
     "claude-sonnet-5-5": (2.00, 10.00, 2.50, 0.10),
     "claude-haiku-5-5": (0.10, 0.50, 0.125, 0.01),
 }
+
+# Grok: USD por millón de tokens: entrada, salida, lectura de caché (la caché es automática).
+# Fuente: https://developer.puter.com/tutorials/grok-api-pricing/ (septiembre de 2026).
+# Comprobad el precio y el nombre exacto del modelo en la consola de xAI antes de usarlo.
+PRECIOS_GROK = {
+    "grok-4.3": (1.25, 2.50, 0.20),
+    "grok-4.6": (2.00, 6.00, 0.50),
+}
+URL_XAI = "https://api.x.ai/v1"
 
 HERRAMIENTA = {
     "name": "clasificar_emergencia",
@@ -98,8 +111,22 @@ def texto_catalogo(cat: pd.DataFrame) -> str:
     return "\n".join(filas)
 
 
+def es_grok(modelo: str) -> bool:
+    return modelo.startswith("grok")
+
+
+def coste_usd_grok(modelo: str, uso) -> float:
+    if modelo not in PRECIOS_GROK:
+        return float("nan")  # precio desconocido: añadidlo a PRECIOS_GROK
+    entrada, salida, lec_cache = PRECIOS_GROK[modelo]
+    detalles = getattr(uso, "prompt_tokens_details", None)
+    leido = (getattr(detalles, "cached_tokens", 0) or 0) if detalles else 0
+    return ((uso.prompt_tokens - leido) * entrada + leido * lec_cache
+            + uso.completion_tokens * salida) / 1e6
+
+
 def coste_usd(modelo: str, uso) -> float:
-    entrada, salida, esc_cache, lec_cache = PRECIOS.get(modelo, PRECIOS[MODELO])
+    entrada, salida, esc_cache, lec_cache = PRECIOS.get(modelo, PRECIOS["claude-sonnet-5-5"])
     escrito = getattr(uso, "cache_creation_input_tokens", 0) or 0
     leido = getattr(uso, "cache_read_input_tokens", 0) or 0
     return (uso.input_tokens * entrada + uso.output_tokens * salida
@@ -108,14 +135,20 @@ def coste_usd(modelo: str, uso) -> float:
 
 class AgenteTriaje:
     def __init__(self, modelo: str = MODELO, catalogo: pd.DataFrame | None = None, cliente=None):
-        import anthropic
-
-        if cliente is None and not os.environ.get("ANTHROPIC_API_KEY"):
-            raise RuntimeError("Falta ANTHROPIC_API_KEY en el entorno o en el fichero .env")
         self.modelo = modelo
         self.cat = cargar_catalogo() if catalogo is None else catalogo
         self.por_id = self.cat.set_index("tipo_id")
-        self.cliente = cliente or anthropic.Anthropic()
+        clave = "XAI_API_KEY" if es_grok(modelo) else "ANTHROPIC_API_KEY"
+        if cliente is None and not os.environ.get(clave):
+            raise RuntimeError(f"Falta {clave} en el entorno o en el fichero .env")
+        if cliente is not None:
+            self.cliente = cliente
+        elif es_grok(modelo):
+            from openai import OpenAI  # la API de xAI es compatible con la de OpenAI
+            self.cliente = OpenAI(base_url=URL_XAI, api_key=os.environ["XAI_API_KEY"])
+        else:
+            import anthropic
+            self.cliente = anthropic.Anthropic()
         # El catálogo no cambia entre llamadas: se marca para la caché de prompts,
         # así a partir de la segunda llamada cuesta y tarda bastante menos.
         self.sistema = [{
@@ -129,6 +162,8 @@ class AgenteTriaje:
         if preguntas:
             mensaje += ("\n\nEl operador ya ha preguntado a quien llama:\n- " + "\n- ".join(preguntas)
                         + f"\nRespuesta: {respuesta}\nClasifica de nuevo con esta información.")
+        if es_grok(self.modelo):
+            return self._llamar_grok(mensaje)
         t0 = time.perf_counter()
         r = self.cliente.messages.create(
             model=self.modelo,
@@ -148,6 +183,33 @@ class AgenteTriaje:
             + (r.usage.cache_creation_input_tokens or 0) + (r.usage.cache_read_input_tokens or 0),
             "tokens_cache_leidos": r.usage.cache_read_input_tokens or 0,
             "tokens_salida": r.usage.output_tokens,
+        }
+
+    def _llamar_grok(self, mensaje: str) -> dict:
+        t0 = time.perf_counter()
+        r = self.cliente.chat.completions.create(
+            model=self.modelo,
+            max_tokens=600,
+            messages=[{"role": "system", "content": self.sistema[0]["text"]},
+                      {"role": "user", "content": mensaje}],
+            tools=[{"type": "function", "function": {
+                "name": HERRAMIENTA["name"],
+                "description": HERRAMIENTA["description"],
+                "parameters": HERRAMIENTA["input_schema"],
+            }}],
+            tool_choice={"type": "function", "function": {"name": HERRAMIENTA["name"]}},
+        )
+        latencia = time.perf_counter() - t0
+        salida = json.loads(r.choices[0].message.tool_calls[0].function.arguments)
+        detalles = getattr(r.usage, "prompt_tokens_details", None)
+        leido = (getattr(detalles, "cached_tokens", 0) or 0) if detalles else 0
+        return {
+            "salida": salida,
+            "latencia_s": latencia,
+            "coste_usd": coste_usd_grok(self.modelo, r.usage),
+            "tokens_entrada": r.usage.prompt_tokens,
+            "tokens_cache_leidos": leido,
+            "tokens_salida": r.usage.completion_tokens,
         }
 
     def _valido(self, tipo) -> bool:

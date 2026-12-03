@@ -79,6 +79,33 @@ def test_catalogo_va_en_cache():
     assert sistema["cache_control"] == {"type": "ephemeral"} and "Parada Cardiorespiratoria" in sistema["text"]
 
 
+class ClienteGrokSimulado:
+    """Imita el cliente de OpenAI apuntando a xAI."""
+
+    def __init__(self, salidas):
+        self.salidas, self.peticiones = list(salidas), []
+        self.chat = types.SimpleNamespace(completions=self)
+
+    def create(self, **kw):
+        import json
+        self.peticiones.append(kw)
+        llamada = types.SimpleNamespace(function=types.SimpleNamespace(
+            arguments=json.dumps(self.salidas.pop(0))))
+        uso = types.SimpleNamespace(prompt_tokens=6000, completion_tokens=100,
+                                    prompt_tokens_details=types.SimpleNamespace(cached_tokens=5000))
+        mensaje = types.SimpleNamespace(tool_calls=[llamada])
+        return types.SimpleNamespace(choices=[types.SimpleNamespace(message=mensaje)], usage=uso)
+
+
+def test_grok():
+    c = ClienteGrokSimulado([salida(30, "baja", [23], ["¿Respira?"]), salida(23)])
+    r = AgenteTriaje(modelo="grok-4.3", cliente=c).triar("Hombre en el suelo", responder=lambda p: "No")
+    assert r["tipo_id"] == 23 and r["pregunto"] and r["tokens_cache_leidos"] == 10000
+    assert c.peticiones[0]["messages"][0]["role"] == "system"
+    # 1000 sin caché a 1,25 + 5000 en caché a 0,20 + 100 de salida a 2,50, por llamada
+    assert abs(r["coste_usd"] - 2 * (1000 * 1.25 + 5000 * 0.20 + 100 * 2.50) / 1e6) < 1e-12
+
+
 if __name__ == "__main__":
     pruebas = [f for n, f in sorted(globals().items()) if n.startswith("test_")]
     for f in pruebas:

@@ -11,7 +11,7 @@
   "fuera_catalogo_detectados": "0/8",
   "pregunta_pct": 0.0,
   "latencia_media_s": 0.001,
-  "latencia_p95_s": 0.003,
+  "latencia_p95_s": 0.002,
   "coste_medio_usd": 0.0,
   "coste_por_1000_usd": 0.0
 }

@@ -80,8 +80,11 @@ def main() -> None:
     relatos["respuesta_alertante"] = relatos.respuesta_alertante.fillna("")
     if args.limite:
         # Muestra estratificada para que una prueba corta tenga de todo.
-        relatos = relatos.groupby("dificultad", group_keys=False).apply(
-            lambda g: g.sample(min(len(g), max(1, args.limite * len(g) // len(relatos))), random_state=0))
+        n = len(relatos)
+        relatos = pd.concat([
+            g.sample(min(len(g), max(1, args.limite * len(g) // n)), random_state=0)
+            for _, g in relatos.groupby("dificultad")
+        ]).sort_values("relato_id")
 
     if args.metodo == "sin_llm":
         from sin_llm import VecinoMasCercano

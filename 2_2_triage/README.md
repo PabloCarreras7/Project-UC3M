@@ -82,36 +82,46 @@ aporta el LLM.
 | Método | Infra-triaje | Infra-triaje en alta | Acierto tipo | Fuera de catálogo detectados | Latencia media | Coste / 1.000 relatos |
 |---|---|---|---|---|---|---|
 | Sin LLM | 8,3 % (11) | 12,8 % | 61,7 % | 0/8 | 0,001 s | 0 $ |
-| LLM (Sonnet 5.5) | pendiente | | | | | |
-| LLM (Haiku 5.5) | pendiente | | | | | |
-| LLM (Grok) | pendiente | | | | | |
+| LLM (Gemini 3.8 Flash) | pendiente | | | | | |
+| LLM (Claude Sonnet 5.5) | pendiente | | | | | |
 
 La referencia sin LLM falla en lo que más importa: confunde un ictus con una
 intoxicación etílica, un atropello con una caída o un parto en curso con una
 caída casual, y no reconoce ninguno de los relatos que no son emergencias. Es
 el listón que el agente tiene que superar.
 
+**Sobre el coste.** Con el plan gratuito de Gemini no se paga nada, pero la
+evaluación calcula el coste con el precio de pago del modelo, que es lo que
+costaría en producción. El precio de Gemini 3.8 Flash es de lanzamiento y se
+duplica el 1 de enero de 2027.
+
 ## Cómo ejecutarlo
 
 ```
 pip install -r requirements.txt
-python 2_2_triage/test_agente.py                     # pruebas, sin API
-python 2_2_triage/evaluar.py --metodo sin_llm        # referencia, sin API
-python 2_2_triage/evaluar.py --metodo llm            # agente (Sonnet 5.5 por defecto)
-python 2_2_triage/evaluar.py --metodo llm --modelo claude-haiku-5-5
-python 2_2_triage/evaluar.py --metodo llm --modelo grok-4.3
-python 2_2_triage/evaluar.py --metodo llm --limite 20   # prueba corta
+python 2_2_triage/test_agente.py                             # pruebas, sin API
+python 2_2_triage/evaluar.py --metodo sin_llm                # referencia, sin API
+python 2_2_triage/evaluar.py --metodo llm --limite 20 --pausa 5   # prueba corta con Gemini
+python 2_2_triage/evaluar.py --metodo llm --pausa 5          # evaluación completa con Gemini
+python 2_2_triage/evaluar.py --metodo llm --modelo claude-sonnet-5-5
 ```
 
-El agente funciona con Claude o con Grok (xAI); el proveedor se elige por el
-nombre del modelo. Las claves van en el `.env` de la raíz:
+El proveedor se elige por el nombre del modelo. Las claves van en el `.env` de
+la raíz (no se sube a GitHub):
 
-- Claude: `ANTHROPIC_API_KEY`, igual que el caso 2.1.
-- Grok: `XAI_API_KEY`, y `--modelo grok-4.3` (o el modelo que aparezca en la
-  consola de xAI). La API de Grok es aparte de la suscripción al chat de Grok.
-  Comprobad el nombre del modelo y su precio en la consola y, si no está en
-  `PRECIOS_GROK` de `agente.py`, añadidlo; si no, el coste sale vacío. Cada evaluación escribe en `resultados/` las predicciones relato a
-relato, sus métricas y una fila en `resultados/resumen.csv`.
+| Modelo | Clave | Dónde se saca |
+|---|---|---|
+| `gemini-3.8-flash` (por defecto) | `GEMINI_API_KEY` | Google AI Studio, plan gratuito |
+| `claude-*` | `ANTHROPIC_API_KEY` | Consola de Claude, de pago (la usa el caso 2.1) |
+| `grok-*` | `XAI_API_KEY` | Consola de xAI, de pago (aparte de la suscripción al chat) |
+
+El plan gratuito de Gemini limita las peticiones por minuto. `--pausa 5` espera
+5 segundos entre relatos (no cuenta en la latencia) y el cliente reintenta si
+aun así se pasa del límite. Si un modelo no está en `PRECIOS_COMPATIBLES` de
+`agente.py`, el coste sale vacío hasta que se añada su precio.
+
+Cada evaluación escribe en `resultados/` las predicciones relato a relato, sus
+métricas y una fila en `resultados/resumen.csv`.
 
 ## Ficheros
 

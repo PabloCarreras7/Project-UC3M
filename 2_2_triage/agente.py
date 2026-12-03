@@ -8,12 +8,15 @@ Si el modelo duda, propone hasta dos preguntas para el operador. Con la
 respuesta de quien llama se vuelve a clasificar una vez. Si sigue la duda,
 se elige el candidato más urgente y el resultado se marca como dudoso.
 
-Funciona con Claude (ANTHROPIC_API_KEY) o con Grok de xAI (XAI_API_KEY).
-El proveedor se elige por el nombre del modelo: si empieza por "grok", xAI.
+Proveedores (se elige por el nombre del modelo):
+- gemini-*  Google Gemini, clave GEMINI_API_KEY (plan gratuito en Google AI Studio)
+- claude-*  Anthropic, clave ANTHROPIC_API_KEY
+- grok-*    xAI, clave XAI_API_KEY
+Gemini y Grok se llaman con el SDK de OpenAI, porque sus APIs son compatibles.
 
 Uso:
     python 2_2_triage/agente.py "Hombre de 60 años con dolor en el pecho"
-    TRIAJE_MODELO=grok-4.3 python 2_2_triage/agente.py "..."
+    TRIAJE_MODELO=claude-sonnet-5-5 python 2_2_triage/agente.py "..."
 """
 from __future__ import annotations
 
@@ -31,7 +34,7 @@ ROOT = AQUI.parent
 CATALOGO = AQUI / "datos" / "catalogo_agente.csv"
 load_dotenv(ROOT / ".env")
 
-MODELO = os.environ.get("TRIAJE_MODELO", "claude-sonnet-5-5")
+MODELO = os.environ.get("TRIAJE_MODELO", "gemini-3.8-flash")
 MAX_PREGUNTAS = 2
 ORDEN_PRIORIDAD = {"alta": 3, "media": 2, "baja": 1}
 
@@ -43,14 +46,25 @@ PRECIOS = {
     "claude-haiku-5-5": (0.10, 0.50, 0.125, 0.01),
 }
 
-# Grok: USD por millón de tokens: entrada, salida, lectura de caché (la caché es automática).
-# Fuente: https://developer.puter.com/tutorials/grok-api-pricing/ (septiembre de 2026).
-# Comprobad el precio y el nombre exacto del modelo en la consola de xAI antes de usarlo.
-PRECIOS_GROK = {
+# Proveedores con API compatible con OpenAI: dirección y variable de la clave.
+COMPATIBLES = {
+    "gemini": ("https://generativelanguage.googleapis.com/v1beta/openai/", "GEMINI_API_KEY"),
+    "grok": ("https://api.x.ai/v1", "XAI_API_KEY"),
+}
+
+# USD por millón de tokens del plan DE PAGO: entrada, salida (con razonamiento), lectura de caché.
+# Con el plan gratuito de Gemini no se paga nada; este es el coste que tendría en producción.
+# - Gemini 3.8 Flash: precio de lanzamiento hasta el 31/12/2026 (se duplica en 2027),
+#   https://eesel.ai/blog/gemini-3-8-flash-pricing
+# - Gemini 3.5 Flash y 3.1 Flash-Lite: https://ai.google.dev/gemini-api/docs/pricing
+# - Grok: https://developer.puter.com/tutorials/grok-api-pricing/ (septiembre de 2026)
+PRECIOS_COMPATIBLES = {
+    "gemini-3.8-flash": (0.75, 3.75, 0.075),
+    "gemini-3.5-flash": (1.50, 9.00, 0.15),
+    "gemini-3.1-flash-lite": (0.25, 1.50, 0.025),
     "grok-4.3": (1.25, 2.50, 0.20),
     "grok-4.6": (2.00, 6.00, 0.50),
 }
-URL_XAI = "https://api.x.ai/v1"
 
 HERRAMIENTA = {
     "name": "clasificar_emergencia",
@@ -59,22 +73,20 @@ HERRAMIENTA = {
         "type": "object",
         "properties": {
             "tipo_id": {
-                "type": ["integer", "null"],
-                "description": "tipo_id del catálogo. null solo si no es una emergencia sanitaria.",
+                "type": "integer",
+                "description": "tipo_id del catálogo. 0 solo si no es una emergencia sanitaria.",
             },
             "confianza": {"type": "string", "enum": ["alta", "media", "baja"]},
             "candidatos": {
                 "type": "array",
                 "items": {"type": "integer"},
-                "maxItems": 3,
                 "description": "Otros tipo_id posibles si dudas. Vacío si la confianza es alta.",
             },
             "preguntas": {
                 "type": "array",
                 "items": {"type": "string"},
-                "maxItems": MAX_PREGUNTAS,
-                "description": "Preguntas cortas para que el operador se las haga a quien llama. "
-                               "Solo si la confianza no es alta.",
+                "description": "Como máximo dos preguntas cortas para que el operador se las haga "
+                               "a quien llama. Solo si la confianza no es alta.",
             },
             "razon": {"type": "string", "description": "Una frase con el motivo."},
         },
@@ -88,7 +100,7 @@ Un operador escribe lo que cuenta quien llama. Tu tarea es elegir el tipo de eme
 Reglas:
 - Elige un único tipo_id del catálogo. Usa la descripción, las señales clave y los ejemplos de cada tipo.
 - Si encajan varios tipos, elige el más específico (por ejemplo, un atropello antes que un accidente genérico).
-- Si no es una emergencia sanitaria (trámites, ruidos, objetos perdidos, información), devuelve tipo_id null.
+- Si no es una emergencia sanitaria (trámites, ruidos, objetos perdidos, información), devuelve tipo_id 0.
 - Si al relato le falta un dato que cambiaría el tipo, pon confianza media o baja, indica los candidatos y
   propón como máximo dos preguntas cortas y concretas para quien llama, como las del Manual de SAMUR:
   "¿Respira como usted?", "¿Responde si le habla?", "¿Desde qué altura se ha caído?".
@@ -111,14 +123,17 @@ def texto_catalogo(cat: pd.DataFrame) -> str:
     return "\n".join(filas)
 
 
-def es_grok(modelo: str) -> bool:
-    return modelo.startswith("grok")
+def proveedor(modelo: str) -> str:
+    for nombre in COMPATIBLES:
+        if modelo.startswith(nombre):
+            return nombre
+    return "anthropic"
 
 
-def coste_usd_grok(modelo: str, uso) -> float:
-    if modelo not in PRECIOS_GROK:
-        return float("nan")  # precio desconocido: añadidlo a PRECIOS_GROK
-    entrada, salida, lec_cache = PRECIOS_GROK[modelo]
+def coste_usd_compatible(modelo: str, uso) -> float:
+    if modelo not in PRECIOS_COMPATIBLES:
+        return float("nan")  # precio desconocido: añadidlo a PRECIOS_COMPATIBLES
+    entrada, salida, lec_cache = PRECIOS_COMPATIBLES[modelo]
     detalles = getattr(uso, "prompt_tokens_details", None)
     leido = (getattr(detalles, "cached_tokens", 0) or 0) if detalles else 0
     return ((uso.prompt_tokens - leido) * entrada + leido * lec_cache
@@ -138,14 +153,16 @@ class AgenteTriaje:
         self.modelo = modelo
         self.cat = cargar_catalogo() if catalogo is None else catalogo
         self.por_id = self.cat.set_index("tipo_id")
-        clave = "XAI_API_KEY" if es_grok(modelo) else "ANTHROPIC_API_KEY"
+        self.proveedor = proveedor(modelo)
+        url, clave = COMPATIBLES.get(self.proveedor, (None, "ANTHROPIC_API_KEY"))
         if cliente is None and not os.environ.get(clave):
             raise RuntimeError(f"Falta {clave} en el entorno o en el fichero .env")
         if cliente is not None:
             self.cliente = cliente
-        elif es_grok(modelo):
-            from openai import OpenAI  # la API de xAI es compatible con la de OpenAI
-            self.cliente = OpenAI(base_url=URL_XAI, api_key=os.environ["XAI_API_KEY"])
+        elif url:
+            from openai import OpenAI
+            # Reintentos amplios: el plan gratuito limita las peticiones por minuto.
+            self.cliente = OpenAI(base_url=url, api_key=os.environ[clave], max_retries=8)
         else:
             import anthropic
             self.cliente = anthropic.Anthropic()
@@ -162,8 +179,8 @@ class AgenteTriaje:
         if preguntas:
             mensaje += ("\n\nEl operador ya ha preguntado a quien llama:\n- " + "\n- ".join(preguntas)
                         + f"\nRespuesta: {respuesta}\nClasifica de nuevo con esta información.")
-        if es_grok(self.modelo):
-            return self._llamar_grok(mensaje)
+        if self.proveedor != "anthropic":
+            return self._llamar_compatible(mensaje)
         t0 = time.perf_counter()
         r = self.cliente.messages.create(
             model=self.modelo,
@@ -176,7 +193,7 @@ class AgenteTriaje:
         latencia = time.perf_counter() - t0
         salida = next(b.input for b in r.content if b.type == "tool_use")
         return {
-            "salida": salida,
+            "salida": self._normalizar(salida),
             "latencia_s": latencia,
             "coste_usd": coste_usd(self.modelo, r.usage),
             "tokens_entrada": r.usage.input_tokens
@@ -185,11 +202,16 @@ class AgenteTriaje:
             "tokens_salida": r.usage.output_tokens,
         }
 
-    def _llamar_grok(self, mensaje: str) -> dict:
+    def _llamar_compatible(self, mensaje: str) -> dict:
+        extra = {}
+        if self.proveedor == "gemini":
+            # Gemini 3 siempre razona y esos tokens cuentan como salida: se pide el mínimo
+            # y se deja margen para que no corte la respuesta.
+            extra = {"reasoning_effort": "low"}
         t0 = time.perf_counter()
         r = self.cliente.chat.completions.create(
             model=self.modelo,
-            max_tokens=600,
+            max_tokens=4000 if self.proveedor == "gemini" else 600,
             messages=[{"role": "system", "content": self.sistema[0]["text"]},
                       {"role": "user", "content": mensaje}],
             tools=[{"type": "function", "function": {
@@ -198,19 +220,35 @@ class AgenteTriaje:
                 "parameters": HERRAMIENTA["input_schema"],
             }}],
             tool_choice={"type": "function", "function": {"name": HERRAMIENTA["name"]}},
+            **extra,
         )
         latencia = time.perf_counter() - t0
-        salida = json.loads(r.choices[0].message.tool_calls[0].function.arguments)
+        msg = r.choices[0].message
+        if msg.tool_calls:
+            salida = json.loads(msg.tool_calls[0].function.arguments)
+        else:
+            # Por si el modelo responde con el JSON en el texto en vez de usar la herramienta.
+            texto = (msg.content or "").strip().removeprefix("```json").removeprefix("```")
+            salida = json.loads(texto.removesuffix("```").strip())
         detalles = getattr(r.usage, "prompt_tokens_details", None)
         leido = (getattr(detalles, "cached_tokens", 0) or 0) if detalles else 0
         return {
-            "salida": salida,
+            "salida": self._normalizar(salida),
             "latencia_s": latencia,
-            "coste_usd": coste_usd_grok(self.modelo, r.usage),
+            "coste_usd": coste_usd_compatible(self.modelo, r.usage),
             "tokens_entrada": r.usage.prompt_tokens,
             "tokens_cache_leidos": leido,
             "tokens_salida": r.usage.completion_tokens,
         }
+
+    @staticmethod
+    def _normalizar(salida: dict) -> dict:
+        if salida.get("tipo_id") in (0, "0"):
+            salida["tipo_id"] = None
+        salida["candidatos"] = [c for c in (salida.get("candidatos") or []) if c not in (0, None)][:3]
+        salida["preguntas"] = list(salida.get("preguntas") or [])[:MAX_PREGUNTAS]
+        salida.setdefault("confianza", "alta")
+        return salida
 
     def _valido(self, tipo) -> bool:
         return tipo is not None and int(tipo) in self.por_id.index

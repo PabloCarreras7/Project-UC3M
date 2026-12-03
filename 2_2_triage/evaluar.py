@@ -10,13 +10,15 @@ si acierta más después de preguntar.
 
 Uso:
     python 2_2_triage/evaluar.py --metodo sin_llm
+    python 2_2_triage/evaluar.py --metodo llm                      # Gemini 3.8 Flash
+    python 2_2_triage/evaluar.py --metodo llm --limite 20 --pausa 5   # prueba corta
     python 2_2_triage/evaluar.py --metodo llm --modelo claude-sonnet-5-5
-    python 2_2_triage/evaluar.py --metodo llm --modelo claude-haiku-5-5 --limite 20
 """
 from __future__ import annotations
 
 import argparse
 import json
+import time
 from datetime import datetime
 from pathlib import Path
 
@@ -68,7 +70,10 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--metodo", choices=["llm", "sin_llm"], default="llm")
     ap.add_argument("--modelo", default=None, help="Solo para --metodo llm")
-    ap.add_argument("--limite", type=int, default=None, help="Evaluar solo los N primeros relatos")
+    ap.add_argument("--limite", type=int, default=None, help="Evaluar solo N relatos (muestra estratificada)")
+    ap.add_argument("--pausa", type=float, default=0,
+                    help="Segundos de espera entre relatos, para no pasar el límite del plan gratuito. "
+                         "No cuenta en la latencia.")
     args = ap.parse_args()
 
     relatos = pd.read_csv(RELATOS, dtype={"tipo_id_esperado": "Int64"}, keep_default_na=True)
@@ -104,6 +109,8 @@ def main() -> None:
         })
         if i % 20 == 0:
             print(f"{i}/{len(relatos)}")
+        if args.pausa:
+            time.sleep(args.pausa)
 
     df = pd.DataFrame(filas)
     df["tipo_id_pred"] = df.tipo_id_pred.astype("Int64")

@@ -127,7 +127,6 @@ def test_gemini_sin_herramienta_lee_el_json_del_texto():
 def test_reintento_no_cuenta_en_latencia():
     import time as _time
 
-    import httpx
     import openai
 
     import agente as mod
@@ -140,7 +139,7 @@ def test_reintento_no_cuenta_en_latencia():
         def create(self, **kw):
             if self.fallos:
                 self.fallos -= 1
-                raise openai.APITimeoutError(request=httpx.Request("POST", "https://x"))
+                raise openai.APITimeoutError.__new__(openai.APITimeoutError)
             return super().create(**kw)
 
     dormir, mod.time.sleep = mod.time.sleep, lambda s: None  # no esperar de verdad

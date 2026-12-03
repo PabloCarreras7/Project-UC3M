@@ -161,8 +161,9 @@ class AgenteTriaje:
             self.cliente = cliente
         elif url:
             from openai import OpenAI
-            # Reintentos amplios: el plan gratuito limita las peticiones por minuto.
-            self.cliente = OpenAI(base_url=url, api_key=os.environ[clave], max_retries=8)
+            # Reintenta si se pasa del límite por minuto del plan gratuito, y no espera
+            # más de 90 s a una respuesta. Con OPENAI_LOG=info se ve cada petición.
+            self.cliente = OpenAI(base_url=url, api_key=os.environ[clave], max_retries=4, timeout=90)
         else:
             import anthropic
             self.cliente = anthropic.Anthropic()

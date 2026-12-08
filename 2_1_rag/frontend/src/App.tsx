@@ -11,6 +11,15 @@ type Incident = {
   happened: string
 }
 
+type Paso = {
+  paso: string
+  fuente: string
+  anio: number | null
+  audiencia: string
+  pagina: number
+  url: string
+}
+
 type Step = {
   id: string
   kind: "thinking" | "tool"
@@ -18,11 +27,17 @@ type Step = {
   active: boolean
 }
 
+const TOOL_LABELS: Record<string, string> = {
+  buscar_descripciones: "Buscando partes de accidentes",
+  buscar_procedimientos: "Consultando procedimientos médicos",
+}
+
 type Message = {
   role: "user" | "assistant"
   text: string
   steps: Step[]
   incidents: Incident[]
+  actuacion: Paso[]
   note: string
   pending: boolean
 }
@@ -39,6 +54,7 @@ const emptyAssistant = (): Message => ({
   text: "",
   steps: [],
   incidents: [],
+  actuacion: [],
   note: "",
   pending: true,
 })
@@ -58,7 +74,7 @@ const trailNodes = (steps: Step[]): TrailNode[] => {
       nodes.push({
         key: step.id,
         kind: "tool",
-        text: "Calling tool",
+        text: step.text,
         active: step.active,
       })
       continue
@@ -108,7 +124,7 @@ const ProcessTrail = ({ steps }: { steps: Step[] }) => {
             {node.kind === "tool" ? (
               <span className="inline-flex items-center gap-2 text-zinc-600">
                 <Wrench size={14} className={node.active ? "animate-pulse" : ""} />
-                Calling tool
+                {node.text}
               </span>
             ) : (
               <span className="whitespace-pre-wrap">{node.text}</span>
@@ -125,6 +141,7 @@ const Demo = () => {
   const [threadId, setThreadId] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
   const toolQueue = useRef<string[]>([])
+  const stepCounter = useRef(0)
 
   const patchAssistant = (patch: (message: Message) => Message) => {
     setMessages((current) => {
@@ -144,6 +161,7 @@ const Demo = () => {
         text: pregunta,
         steps: [],
         incidents: [],
+        actuacion: [],
         note: "",
         pending: false,
       },
@@ -176,8 +194,11 @@ const Demo = () => {
             thread_id?: string
             text?: string
             status?: string
+            name?: string
+            id?: string
             note?: string
             incidents?: Incident[]
+            actuacion?: Paso[]
           }
           if (event.type === "thread" && event.thread_id) {
             setThreadId(event.thread_id)
@@ -198,19 +219,22 @@ const Demo = () => {
               return { ...message, steps }
             })
           } else if (event.type === "tool" && event.status === "start") {
-            const id = crypto.randomUUID()
-            toolQueue.current.push(id)
+            // El agente puede lanzar las dos herramientas a la vez: cada paso se
+            // cierra por el id de su llamada, no por orden de llegada.
+            const id = event.id ?? `tool-${stepCounter.current++}`
+            if (!event.id) toolQueue.current.push(id)
+            const text = TOOL_LABELS[event.name ?? ""] ?? "Consultando la herramienta"
             patchAssistant((message) => ({
               ...message,
               steps: [
                 ...message.steps.map((step) =>
                   step.kind === "thinking" ? { ...step, active: false } : step,
                 ),
-                { id, kind: "tool", text: "", active: true },
+                { id, kind: "tool", text, active: true },
               ],
             }))
           } else if (event.type === "tool") {
-            const id = toolQueue.current.shift()
+            const id = event.id ?? toolQueue.current.shift()
             if (id) {
               window.setTimeout(() => {
                 setMessages((current) =>
@@ -231,6 +255,7 @@ const Demo = () => {
               ),
               note: event.note ?? "",
               incidents: event.incidents ?? [],
+              actuacion: event.actuacion ?? [],
               pending: false,
             }))
           }
@@ -324,6 +349,34 @@ const Demo = () => {
                       </table>
                     </div>
                   )}
+                  {message.actuacion.length > 0 && (
+                    <div className="mt-3 rounded-2xl border border-zinc-200 bg-white px-4 py-4 shadow-sm">
+                      <p className="mb-3 text-xs font-medium uppercase tracking-wide text-zinc-500">
+                        Cómo actuar según los procedimientos
+                      </p>
+                      <ol className="list-decimal space-y-3 pl-5 text-sm leading-6 text-zinc-800 marker:text-zinc-400">
+                        {message.actuacion.map((paso, position) => (
+                          <li key={position}>
+                            {paso.paso}
+                            <a
+                              href={paso.url}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="mt-0.5 block text-xs leading-5 text-zinc-500 underline decoration-zinc-300 underline-offset-2 hover:text-zinc-800"
+                            >
+                              {paso.fuente}
+                              {paso.anio ? ` (${paso.anio})` : ""} · pág. {paso.pagina} · para{" "}
+                              {paso.audiencia}
+                            </a>
+                          </li>
+                        ))}
+                      </ol>
+                      <p className="mt-4 text-xs leading-5 text-zinc-500">
+                        Pasos tomados de los documentos citados de la Comunidad de Madrid. No
+                        sustituyen la valoración de un profesional: ante una emergencia, llama al 112.
+                      </p>
+                    </div>
+                  )}
                 </div>
               </div>
             ),
@@ -339,7 +392,7 @@ const Demo = () => {
               className="h-16 w-auto"
             />
             <p className="text-center text-sm text-zinc-500">
-              ¿Qué quieres saber sobre los informes de accidentes?
+              ¿Qué quieres saber sobre los accidentes o sobre cómo actuar?
             </p>
           </div>
         )}

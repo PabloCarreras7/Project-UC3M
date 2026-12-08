@@ -18,5 +18,7 @@ langchain-huggingface
 sentence-transformers
 pinecone
 langchain-pinecone
+langchain-text-splitters
+pymupdf
 fastapi
 uvicorn

@@ -221,3 +221,6 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# PDF de procedimientos del caso 2.1: se descargan con procedimientos.py
+2_1_rag/fuentes_procedimientos/pdf/

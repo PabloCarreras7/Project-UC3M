@@ -196,9 +196,12 @@ def ensure_index() -> object:
 
 
 def vector_count(index: object) -> int:
-    stats = index.describe_index_stats()
-    total = stats.get("total_vector_count") if isinstance(stats, dict) else stats.total_vector_count
-    return int(total or 0)
+    """Vectores de los partes. Los procedimientos viven en otro espacio de nombres y no cuentan."""
+    namespaces = index.describe_index_stats().namespaces or {}
+    # El espacio por defecto aparece como "" o como "__default__" según la versión de la API.
+    return sum(
+        int(namespaces[name].vector_count or 0) for name in ("", "__default__") if name in namespaces
+    )
 
 
 def get_vector_store() -> PineconeVectorStore:
@@ -214,7 +217,7 @@ def index_descriptions(force: bool = False) -> None:
     index = ensure_index()
     count = vector_count(index)
     if count and not force:
-        print(f"El índice {INDEX_NAME} ya tiene {count} vectores. No se vuelve a indexar.")
+        print(f"El índice {INDEX_NAME} ya tiene {count} partes. No se vuelve a indexar.")
         print("Usa python embeddings.py --force para rehacerlo.")
         return
     docs = load_documents()

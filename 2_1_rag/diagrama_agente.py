@@ -1,4 +1,4 @@
-"""Diagrama del agente RAG actual (agent.py, tools.py, api.py).
+"""Diagrama del agente RAG actual (agent.py, tools.py, api.py, procedimientos.py).
 
 La estructura del grafo es la que devuelve agent.get_graph() con deepagents 0.7:
 __start__ -> PatchToolCallsMiddleware.before_agent -> model <-> tools -> __end__.
@@ -69,7 +69,7 @@ def main():
     box(ax, 1.75, 4.85, 3.8, 0.65, "PatchToolCalls · before_agent",
         "repara llamadas a herramientas sin respuesta", fill=GRAPH_FILL, edge=GRAPH_EDGE)
     box(ax, 1.75, 3.55, 3.8, 1.1, "model", "Claude Opus 5.5 · adaptive thinking, effort medium\n"
-        "system prompt: buscar antes de responder, filtrar,\nno contar filas, responder en JSON",
+        "system prompt: partes primero; procedimientos si se\npregunta cómo actuar; cada paso con su ref; JSON",
         fill=GRAPH_FILL, edge=GRAPH_EDGE, lw=1.8, title_size=11)
     box(ax, 2.55, 2.9, 2.2, 0.42, "__end__", fill="#d8d2fd", edge=LINE, round_=0.2)
 
@@ -81,27 +81,38 @@ def main():
     arrow(ax, (1.75, 3.8), (1.75, 4.4), dashed=True, rad=-1.6)
     ax.text(0.4, 4.1, "salto de\nmiddleware", fontsize=7.2, color=MUTED, va="center")
 
-    box(ax, 7.4, 3.55, 3.1, 1.6, "tools", "buscar_descripciones(pregunta, k=5,\nfiltros exactos por campo)\n"
-        "+ herramientas de deepagents\n(ficheros, task)", fill=TOOL_FILL, edge=TOOL_EDGE, lw=1.6,
+    box(ax, 7.0, 3.45, 3.5, 1.75, "tools", "buscar_descripciones(pregunta, k, filtros exactos)\n"
+        "buscar_procedimientos(situacion, k, documento)\n"
+        "· mínimo de parecido y tope por documento\n"
+        "+ herramientas de deepagents (ficheros, task)", fill=TOOL_FILL, edge=TOOL_EDGE, lw=1.6,
         title_size=11)
-    arrow(ax, (5.55, 4.4), (7.4, 4.75), text="tool call", dashed=True, text_xy=(6.47, 4.85))
-    arrow(ax, (7.4, 3.85), (5.55, 3.85), text="informes", dashed=True, text_xy=(6.47, 3.72))
+    arrow(ax, (5.55, 4.4), (7.0, 4.75), text="tool call", dashed=True, text_xy=(6.27, 4.85))
+    arrow(ax, (7.0, 3.85), (5.55, 3.85), text="partes y pasajes", dashed=True, text_xy=(6.27, 3.7))
 
-    # Recuperación (fuera del grafo)
-    box(ax, 7.4, 1.45, 3.1, 1.05, "Pinecone", "índice accidentes-descripcion · 1.962 partes\n"
-        "Qwen3-Embedding-0.6B (1024 d)", fill=DATA_FILL, edge=DATA_EDGE)
-    arrow(ax, (8.95, 3.55), (8.95, 2.5), text="similarity_search top-k + filtro", text_xy=(8.95, 3.0))
-    box(ax, 7.4, 0.1, 3.1, 0.95, "data_clean/accidentes_clean.csv",
-        "embeddings.py: un documento por parte\ntexto: resumen + descripción · metadatos: la fila",
+    # Recuperación (fuera del grafo): un índice, dos espacios de nombres
+    box(ax, 6.0, 1.5, 4.5, 1.05, "Pinecone · índice accidentes-descripcion",
+        "espacio por defecto: 1.962 partes\n"
+        "espacio «procedimientos»: 3.617 trozos de 6 documentos\n"
+        "Qwen3-Embedding-0.6B (1024 d)", fill=DATA_FILL, edge=DATA_EDGE, title_size=9.4)
+    arrow(ax, (8.75, 3.45), (8.75, 2.55), text="búsqueda por parecido + filtro", text_xy=(8.75, 3.0))
+    box(ax, 6.0, 0.1, 2.15, 1.05, "accidentes_clean.csv",
+        "embeddings.py\nun vector por parte:\nresumen + descripción",
         fill="white", edge=DATA_EDGE, title_size=8.8)
-    arrow(ax, (8.95, 1.05), (8.95, 1.45), text="indexación", text_xy=(9.65, 1.25))
+    box(ax, 8.35, 0.1, 2.15, 1.05, "PDF Comunidad de Madrid",
+        "procedimientos.py\ndescarga, secciones y\ntrozos de 1.200 caracteres",
+        fill="white", edge=DATA_EDGE, title_size=8.8)
+    arrow(ax, (7.07, 1.15), (7.07, 1.5))
+    arrow(ax, (9.42, 1.15), (9.42, 1.5))
+    ax.text(8.25, 1.32, "indexación", fontsize=7.8, color=MUTED, ha="center", va="center")
 
     # Salida
-    box(ax, 0.3, 0.6, 6.7, 1.15, "Respuesta · parse_answer()",
-        "JSON {note, incidents: [incident, location, date, happened]}\n"
-        "el frontend muestra el razonamiento, la llamada a la herramienta y la tabla de incidentes",
+    box(ax, 0.3, 0.35, 5.3, 1.45, "Respuesta · parse_answer()",
+        "JSON {note, incidents, actuacion: [paso, ref]}\n"
+        "el servidor convierte cada ref en documento, página y enlace,\n"
+        "y descarta las que no salieron de una búsqueda\n"
+        "el frontend muestra el razonamiento, la tabla y los pasos citados",
         fill=IO_FILL, edge=LINE)
-    arrow(ax, (3.65, 2.9), (3.65, 1.75))
+    arrow(ax, (3.65, 2.9), (3.65, 1.8))
 
     ax.set_title("Agente RAG actual (2_1_rag/agent.py)", fontsize=13, weight="bold", color=INK,
                  loc="left", x=0.02)

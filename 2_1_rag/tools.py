@@ -1,10 +1,22 @@
+import os
+import threading
 import unicodedata
 
 from embeddings import get_vector_store, load_rows
+from procedimientos import NAMESPACE, cargar_fuentes
 
 vector_store = get_vector_store()
+# El agente lanza varias búsquedas a la vez, cada una en un hilo, y todas comparten el
+# mismo modelo de embeddings. Por precaución pasan de una en una: codificar es rápido.
+_busqueda = threading.Lock()
 
 MAX_K = 20
+# Procedimientos: se piden muchos candidatos y se filtran por parecido y por documento.
+MAX_K_PROCEDIMIENTOS = 8
+CANDIDATOS = 30
+MAX_POR_DOCUMENTO = 2
+# 0,57 separa las consultas de prueba: las clínicas dan 0,61 o más y las ajenas, 0,54 o menos.
+UMBRAL = float(os.environ.get("PROCEDIMIENTOS_UMBRAL", "0.57"))
 # Filtros de valor exacto y los valores que admite cada uno, leídos del CSV.
 CATEGORY_FILTERS = (
     "distrito",
@@ -161,7 +173,88 @@ def buscar_descripciones(
         clauses.append({"pesados_implicados": {"$gt": 0}})
 
     filtro = {"$and": clauses} if clauses else None
-    hits = vector_store.similarity_search(pregunta, k=max(1, min(k, MAX_K)), filter=filtro)
+    with _busqueda:
+        hits = vector_store.similarity_search(pregunta, k=max(1, min(k, MAX_K)), filter=filtro)
     if not hits:
         return "No hay partes que coincidan con la búsqueda y los filtros."
     return "\n\n".join(_format(doc) for doc in hits)
+
+
+def _documento(value: str) -> str | None:
+    """Identificador del documento a partir de su id o de su título, sin mayúsculas ni tildes."""
+    wanted = _key(value)
+    nombres = {
+        doc_id: (_key(doc_id), _key(fuente["titulo"])) for doc_id, fuente in cargar_fuentes().items()
+    }
+    for doc_id, keys in nombres.items():
+        if wanted in keys:
+            return doc_id
+    partial = [
+        doc_id for doc_id, keys in nombres.items() if wanted and any(wanted in key for key in keys)
+    ]
+    return partial[0] if len(partial) == 1 else None
+
+
+def _format_procedimiento(doc, score: float) -> str:
+    meta = doc.metadata
+    cabecera = [
+        f"pág. {int(meta['pagina'])}",
+        f"para {meta.get('audiencia', 'sin dato')}",
+        f"similitud {score:.2f}",
+    ]
+    return f"[{doc.id}] {' · '.join(cabecera)}\n{doc.page_content}"
+
+
+def buscar_procedimientos(situacion: str, k: int = 4, documento: str | None = None) -> str:
+    """Busca cómo actuar ante una situación en los procedimientos médicos de la Comunidad de Madrid.
+
+    Devuelve pasajes de los documentos oficiales. Cada pasaje empieza por su referencia
+    entre corchetes, que es lo que hay que citar, seguida de la página, a quién va dirigido
+    y el parecido con la consulta; debajo van el documento, su año, la sección y el texto.
+    Solo devuelve pasajes con parecido suficiente y, salvo que se fije un documento,
+    como mucho dos por documento. No conoce los partes: describe tú la situación.
+
+    Args:
+        situacion: Una frase en español con vocabulario clínico: mecanismo del accidente, estado de la víctima y actuación que se busca. Por ejemplo, «valoración inicial e inmovilización cervical de un paciente con traumatismo tras una colisión de tráfico por alcance». Sin carretera, distrito, fecha ni número de incidencia.
+        k: Número de pasajes a devolver (máximo 8).
+        documento: Para buscar en un solo documento: summa-enfermeria (manual de enfermería del SUMMA 112, 2015: trauma, quemados, RCP, múltiples víctimas, intoxicaciones, fármacos), ventilacion (manual de ventilación del SUMMA 112, 2026: vía aérea y ventilación), plan-ictus (2021), codigo-infarto (2013), primeros-auxilios (guía para padres y madres, 2017: niños) o centros-escolares (accidentes en colegios, 2008). Si no existe, se devuelve la lista válida.
+    """
+    filtro = None
+    if documento:
+        doc_id = _documento(documento)
+        if doc_id is None:
+            return (
+                f"El documento «{documento}» no existe. "
+                f"Documentos válidos: {', '.join(cargar_fuentes())}."
+            )
+        filtro = {"doc_id": {"$eq": doc_id}}
+
+    # La herramienta no puede lanzar excepciones: cortarían la respuesta en streaming.
+    try:
+        with _busqueda:
+            candidatos = vector_store.similarity_search_with_score(
+                situacion, k=CANDIDATOS, filter=filtro, namespace=NAMESPACE
+            )
+    except Exception as error:
+        return f"No se han podido consultar los procedimientos ({type(error).__name__}: {error})."
+    if not candidatos:
+        return "No hay procedimientos indexados. Ejecuta: python procedimientos.py indexar"
+
+    candidatos.sort(key=lambda item: item[1], reverse=True)
+    limite = max(1, min(k, MAX_K_PROCEDIMIENTOS))
+    por_documento: dict[str, int] = {}
+    elegidos = []
+    for doc, score in candidatos:
+        if score < UMBRAL or len(elegidos) == limite:
+            break
+        doc_id = doc.metadata.get("doc_id", "")
+        if not documento and por_documento.get(doc_id, 0) >= MAX_POR_DOCUMENTO:
+            continue
+        por_documento[doc_id] = por_documento.get(doc_id, 0) + 1
+        elegidos.append(_format_procedimiento(doc, score))
+    if not elegidos:
+        return (
+            "No hay procedimientos suficientemente relacionados con esa situación "
+            f"(mejor similitud: {candidatos[0][1]:.2f}; mínimo: {UMBRAL:.2f})."
+        )
+    return "\n\n".join(elegidos)

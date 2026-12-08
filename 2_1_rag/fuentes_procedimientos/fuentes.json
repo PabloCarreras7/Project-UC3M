@@ -1,0 +1,62 @@
+[
+  {
+    "id": "summa-enfermeria",
+    "titulo": "Manual y Procedimientos de Enfermería SUMMA 112",
+    "organismo": "Comunidad de Madrid. Consejería de Sanidad. SUMMA 112",
+    "anio": 2015,
+    "audiencia": "personal sanitario",
+    "url": "https://gestiona3.madrid.org/bvirtual/BVCM017720.pdf",
+    "temas": ["trauma", "inmovilización", "quemaduras", "múltiples víctimas", "técnicas de enfermería"],
+    "sha256": "4b64944b83d99c83bc35d11458b72f44e7fb15e83a5fae673463c56ae9e8694c"
+  },
+  {
+    "id": "ventilacion",
+    "titulo": "Manual de Ventilación en Urgencias y Emergencias Extrahospitalarias (2.ª edición)",
+    "organismo": "Comunidad de Madrid. Consejería de Sanidad. SUMMA 112",
+    "anio": 2026,
+    "audiencia": "personal sanitario",
+    "url": "https://gestiona3.madrid.org/bvirtual/BVCM051763.pdf",
+    "temas": ["vía aérea", "ventilación", "insuficiencia respiratoria", "parada cardiorrespiratoria"],
+    "sha256": "6460adbf0baa8bf5eccf6e0eec7724c77f2938a14bade4b1c21e66ddb4054892"
+  },
+  {
+    "id": "plan-ictus",
+    "titulo": "Plan de Atención a los Pacientes con Ictus en la Comunidad de Madrid",
+    "organismo": "Comunidad de Madrid. Consejería de Sanidad",
+    "anio": 2021,
+    "audiencia": "personal sanitario",
+    "url": "https://gestiona3.madrid.org/bvirtual/BVCM050314.pdf",
+    "temas": ["ictus", "código ictus"],
+    "sha256": "73e04df192e7caa7e451a143afd97dd7ddcc092dea64fb28b670f72077bea4a0"
+  },
+  {
+    "id": "codigo-infarto",
+    "titulo": "Código Infarto Madrid",
+    "organismo": "Comunidad de Madrid. Consejería de Sanidad",
+    "anio": 2013,
+    "audiencia": "personal sanitario",
+    "url": "https://www.comunidad.madrid/hospital/summa112/file/2772/download?token=4lyeYQkW",
+    "temas": ["infarto", "síndrome coronario agudo", "reperfusión"],
+    "sha256": "1e891b423d34b003074da694c82899efdd306ad042673887da972bae2b565dd3"
+  },
+  {
+    "id": "primeros-auxilios",
+    "titulo": "Guía práctica de primeros auxilios para padres y madres",
+    "organismo": "Comunidad de Madrid. Hospital Infantil Universitario Niño Jesús",
+    "anio": 2017,
+    "audiencia": "población general",
+    "url": "https://www.comunidad.madrid/docs/assets/2025/11/13/guia_primeros_auxilios_para_padres_y_madres_0.pdf",
+    "temas": ["primeros auxilios", "niños", "quemaduras", "atragantamiento", "heridas", "traumatismos"],
+    "sha256": "98dad36fc3736440ff97a2da20ce7dafc3a11ca8798ecf5a40fec3a710b5860f"
+  },
+  {
+    "id": "centros-escolares",
+    "titulo": "Guía para la prevención de accidentes en centros escolares",
+    "organismo": "Comunidad de Madrid. Consejería de Sanidad y Consejería de Educación",
+    "anio": 2008,
+    "audiencia": "población general",
+    "url": "https://www.comunidad.madrid/docs/assets/2017/04/28/guia_para_la_prevencion_accidentes_en_centros_escolares.pdf",
+    "temas": ["accidentes escolares", "prevención", "primeros auxilios"],
+    "sha256": "66e48ccfa86a2b76aea6aaad31ef5c3f85557f5b916052e188ffa64e0d106197"
+  }
+]

@@ -90,11 +90,13 @@ Agrupa los 21 distritos de Madrid según su perfil de riesgo y su contexto socia
 
 ## Caso 2.1 — Agente RAG
 
-Consulta los informes de accidentes. No cuenta filas ni calcula medias: busca los partes que se parecen a la pregunta, los acota con filtros exactos sobre sus campos y responde solo con lo que ha recuperado.
+Consulta los informes de accidentes: busca los partes que se parecen a la pregunta, los cuenta y los lista de forma exacta, y responde solo con lo que devuelven sus herramientas.
 
-Además indica cómo actuar ante un accidente así. Para eso busca en procedimientos médicos oficiales de la Comunidad de Madrid, indexados junto a los partes, y responde con pasos que citan el documento y la página de donde salen.
+Además indica cómo actuar ante un accidente así. Para eso busca en procedimientos médicos oficiales de la Comunidad de Madrid, indexados junto a los partes, y responde con pasos que citan el documento y la página de donde salen. Puede hacer cuentas con esos resultados (un porcentaje, el volumen de líquidos de un quemado) y un segundo agente, el juez, comprueba cada respuesta contra las fuentes antes de enseñarla.
 
-![Arquitectura del agente](2_1_rag/figuras/agente_langgraph.png)
+![Arquitectura del sistema](2_1_rag/figuras/arquitectura.png)
+
+El diagrama se dibuja en LaTeX: `2_1_rag/figuras/arquitectura.tex` indica cómo compilarlo.
 
 ### Qué se ha hecho
 
@@ -103,16 +105,20 @@ Además indica cómo actuar ante un accidente así. Para eso busca en procedimie
 3. **Procedimientos médicos.** Se localizaron y descargaron seis PDF oficiales de la Comunidad de Madrid, se extrajo su texto, se partió en 3617 trozos y se indexó en el mismo índice, en un espacio de nombres aparte.
 4. **Segunda herramienta.** `buscar_procedimientos` recupera los pasajes que dicen cómo actuar, con un parecido mínimo y un tope por documento.
 5. **Respuesta con citas comprobadas.** El agente devuelve los partes y los pasos de actuación. Cada paso enlaza a la página del PDF de donde sale, y el servidor descarta cualquier paso cuya cita no venga de una búsqueda.
-6. **Aplicación.** Una API en streaming y un frontend que muestran el razonamiento, las búsquedas en curso, la tabla de partes y los pasos con su fuente.
+6. **Recuento y listado exactos.** `contar_partes` y `listar_partes` leen el CSV con pandas.
+7. **Cálculos.** `calcular` hace las cuentas fuera del modelo y exige que las constantes de una fórmula estén en el pasaje citado.
+8. **Juez.** Un agente independiente revisa la respuesta y, si encuentra algo grave, la devuelve para corregirla una vez.
+9. **Aplicación.** Una API en streaming y un frontend que muestran el razonamiento, las búsquedas en curso, las tablas, los pasos y las cuentas con su fuente, y el resultado de la revisión.
 
 ### Cómo funciona una pregunta
 
 1. El frontend envía la pregunta a `POST /chat` y recibe la respuesta por partes (SSE).
-2. El agente decide qué consultar. Si la pregunta trata de accidentes concretos, llama a `buscar_descripciones`. Si pide cómo actuar o describe un accidente, llama también a `buscar_procedimientos`, hasta tres veces, una por cada necesidad de atención (por ejemplo vía aérea, inmovilización y hemorragia).
+2. El agente decide qué consultar. Para qué ocurrió, `buscar_descripciones`; para cuántos, `contar_partes`; para todos los que cumplen algo, `listar_partes`. Si la pregunta pide cómo actuar o describe un accidente, llama también a `buscar_procedimientos`, hasta cuatro veces, una por cada necesidad de atención (por ejemplo vía aérea, inmovilización y hemorragia).
 3. Cada búsqueda codifica el texto con `Qwen/Qwen3-Embedding-0.6B` y consulta Pinecone: los partes en el espacio de nombres por defecto y los procedimientos en `procedimientos`.
-4. El agente escribe un JSON con una nota, los incidentes y los pasos. En cada paso pone solo el texto y la referencia del pasaje (`summa-enfermeria#p0651#01`).
-5. El servidor convierte cada referencia en documento, año, destinatario, página y enlace. Si la referencia no existe o no salió de una búsqueda de esa conversación, el paso se descarta y la nota lo dice.
-6. El frontend pinta la tabla de incidentes y, debajo, la lista «Cómo actuar según los procedimientos», con un enlace que abre el PDF en la página citada.
+4. El agente escribe un JSON con una nota, una tabla de cifras, los incidentes, los pasos y los cálculos. De cada incidente, paso y cálculo pone solo el identificador y el texto.
+5. El servidor completa el resto: fecha y distrito del parte, documento, página y enlace del pasaje, y resultado de la cuenta. Lo que no salió de una herramienta en esa conversación se descarta y la nota lo dice.
+6. El juez compara la respuesta con lo que devolvieron las herramientas. Si encuentra un problema grave, el agente la corrige una vez y el juez la revisa de nuevo. Los elementos que sigan mal se retiran.
+7. El frontend pinta la respuesta con sus enlaces y, al final, el resultado de la revisión.
 
 Una pregunta que solo pide partes («¿Qué accidentes hubo en Tetuán en marzo?») no consulta los procedimientos, y una ajena a las dos fuentes («¿Cómo se cambia una rueda?») no hace ninguna búsqueda.
 
@@ -132,7 +138,28 @@ Cada parte es un solo vector. No se trocean: un informe cabe entero en el modelo
 - La pregunta lleva la instrucción de búsqueda del modelo. Los documentos se codifican sin esa instrucción.
 - Los vectores están en Pinecone serverless (`aws`, `eu-west-1`), en el índice `accidentes-descripcion`.
 - `embeddings.py` sube el índice una vez. Si ya hay partes, no lo repite (cuenta solo el espacio de nombres por defecto, no los procedimientos). `--force` lo rehace: el id de cada vector es el número de incidencia, así que cada parte sustituye al anterior.
-- `tools.py` expone `buscar_descripciones`, que devuelve los partes más parecidos con la fila completa. Admite filtros exactos: distrito, carretera, tipo de accidente, tipo de colisión, ubicación, tipo de vía, firme, circulación, rango de fechas, solo graves, con heridos, con motos y con pesados. Los valores se comparan sin mayúsculas ni tildes; si uno no existe, la herramienta devuelve la lista válida.
+
+### Herramientas
+
+`tools.py` define cinco herramientas. Las tres de partes comparten el objeto `filtros`: distrito, carretera, tipo de accidente, tipo de colisión, ubicación, tipo de vía, firme, circulación, rango de fechas, solo graves, con heridos, con víctimas mortales, con motos y con pesados. Los valores se comparan sin mayúsculas ni tildes y se admite el nombre oficial del distrito («Puente de Vallecas»). Si un valor no existe o una fecha es imposible, la herramienta lo dice en lugar de devolver cero partes.
+
+- `buscar_descripciones(pregunta, k, filtros)`: búsqueda por significado en Pinecone. Devuelve como mucho 20 partes, así que no sirve para contar.
+- `contar_partes(filtros, texto_contiene, agrupar_por, medir)`: número de partes, heridos, víctimas mortales, partes graves y sus porcentajes, con desglose por un campo, mes, día u hora, y media, mediana y máximo de un recuento. Avisa de las filas sin dato.
+- `listar_partes(filtros, texto_contiene, limite, recientes_primero)`: todos los partes que cumplen las condiciones, hasta 50.
+- `buscar_procedimientos(situacion, k, documento)`: pasajes que dicen cómo actuar.
+- `calcular(concepto, expresion, variables, unidad, ref)`: hace una cuenta con los datos que devuelven las demás.
+
+`texto_contiene` busca comienzos de palabra en la descripción: «arde» encuentra «arder», pero no «guardia». Sirve para lo que los embeddings encuentran mal: «se da a la fuga» no traía ninguno de los 15 partes que lo dicen entre los diez primeros.
+
+`calcular` evalúa solo aritmética (no ejecuta código). Si la fórmula sale de un procedimiento, `ref` cita el pasaje y cada constante tiene que aparecer en él; si no, la cuenta se rechaza. Así una dosis recordada por el modelo no pasa por una del manual. La comprobación no sabe si la fórmula es la adecuada para el caso (la de adulto en un niño también está en el pasaje): eso lo mira el juez. Si un dato no consta en la pregunta ni en las búsquedas, la respuesta lo marca como supuesto.
+
+### Juez
+
+`juez.py` es un agente aparte, también con Claude Opus 5.5 (`JUEZ_MODELO` lo cambia). Recibe la pregunta, las consultas con su resultado y la respuesta, pero no el razonamiento del primer agente. Juzga solo contra esa evidencia, sin conocimiento médico propio, y puede releer un pasaje con sus vecinos (`leer_pasaje`) o repetir un recuento.
+
+Devuelve una lista de problemas, graves o leves. Que la respuesta se apruebe lo decide el código: solo si no hay ninguno grave. Los leves se enseñan, pero no obligan a corregir. Si el juez falla o tarda más de 90 segundos (`JUEZ_LIMITE_SEGUNDOS`), la respuesta se entrega marcada como «Sin revisar».
+
+El juez reduce errores, no los elimina: es un modelo y comparte límites con el que redacta. «Comprobada con las fuentes» quiere decir que coincide con los documentos, no que la haya validado un profesional.
 
 ### Procedimientos médicos
 
@@ -159,40 +186,56 @@ Solo entran documentos de la Comunidad de Madrid con texto extraíble. Quedan fu
 
 Las páginas que se citan son las del PDF, no las impresas en el documento, para que el enlace `…pdf#page=N` abra el sitio exacto.
 
-`tools.py` expone `buscar_procedimientos(situacion, k, documento)`. Pide 30 candidatos, descarta los que no llegan a un parecido mínimo (coseno 0,57 por defecto, `PROCEDIMIENTOS_UMBRAL`) y devuelve como mucho dos por documento, para que los dos manuales grandes, que suman el 92 % de los trozos, no tapen a las guías breves. Con `documento` se busca en uno solo y sin ese tope.
+`tools.py` expone `buscar_procedimientos(situacion, k, documento)`. Pide 30 candidatos, descarta los que no llegan a un parecido mínimo (coseno 0,57 por defecto, `PROCEDIMIENTOS_UMBRAL`) y pone por delante los dos mejores de cada documento, para que los dos manuales grandes, que suman el 92 % de los trozos, no tapen a las guías breves. Si sobra sitio hasta `k`, lo completa con el resto. Con `documento` se busca en uno solo y sin ese tope.
 
-El mínimo sale de una prueba pequeña: en diez consultas clínicas (trauma, quemaduras, ictus, infarto, múltiples víctimas) los cinco primeros pasajes puntuaron entre 0,61 y 0,80; en diez ajenas (una receta, el carné de conducir, un vertido de aceite) el mejor pasaje quedó entre 0,24 y 0,54. Son veinte consultas: falta validarlo con más.
+El mínimo sale de una prueba pequeña: en diez consultas clínicas (trauma, quemaduras, ictus, infarto, múltiples víctimas) los cinco primeros pasajes puntuaron entre 0,61 y 0,80; en diez ajenas (una receta, el carné de conducir, un vertido de aceite) el mejor pasaje quedó entre 0,24 y 0,54. Con las 36 consultas de `evaluacion/` ninguna ajena lo supera, pero deja fuera la férula de Kendrick (0,53).
 
 PyMuPDF tiene licencia AGPL. Solo lo importa `procedimientos.py` al extraer; la API y el agente no lo cargan.
 
 ### Agente
 
-`agent.py` usa Deep Agents (`create_deep_agent`) con Claude Opus 5.5. El grafo compilado es `__start__ → PatchToolCalls → model ⇄ tools → __end__`; las herramientas de consulta son `buscar_descripciones` y `buscar_procedimientos` (Deep Agents añade además sus herramientas de ficheros y `task`, que este caso no usa). `MemorySaver` guarda el historial por `thread_id`. `diagrama_agente.py` dibuja el grafo en `figuras/agente_langgraph.png`.
+`agent.py` usa Deep Agents (`create_deep_agent`) con Claude Opus 5.5. El grafo compilado es `__start__ → PatchToolCalls → model ⇄ tools → __end__`; las herramientas son las cinco de arriba. Las de ficheros y el subagente que añade Deep Agents se desactivan, porque este caso no los usa. `MemorySaver` guarda el historial por `thread_id`. `diagrama_agente.py` dibuja el grafo:
+
+![Grafo del agente](2_1_rag/figuras/agente_langgraph.png)
+
+Al retomar una conversación, LangGraph puede devolver los resultados de búsquedas paralelas en otro orden, y Claude Opus 5.5 rechaza un historial que ha cambiado: la segunda pregunta fallaba a veces con un error 400. El middleware `OrdenEstable` los envía siempre en el orden en que se pidieron.
 
 El agente consulta los procedimientos solo cuando la pregunta pide cómo actuar o describe un accidente. Si parte de unos partes, los recupera primero y describe la situación con vocabulario clínico, porque las descripciones de los partes («SEÑALIZAR ACCIDENTE POR ALCANCE…») no se parecen al texto de un manual.
 
-La respuesta final es un JSON con una nota, los incidentes (número, distrito, fecha y qué ocurrió) y los pasos de actuación. El modelo solo escribe cada paso y la referencia del pasaje; `parse_answer` convierte la referencia en documento, año, destinatario, página y enlace, y descarta los pasos cuya referencia no exista o no haya salido de una búsqueda de esa conversación. Así una cita inventada no llega a la pantalla.
+`respuesta.py` reúne lo que han devuelto las herramientas y normaliza el JSON del agente. Así una cita, un parte o una cuenta inventados no llegan a la pantalla.
 
-`api.py` publica ese turno en `POST /chat` con FastAPI, en streaming. El frontend de `2_1_rag/frontend` muestra la cadena de pensamiento, qué herramienta se está consultando, la tabla de incidentes y los pasos con su fuente enlazada.
+`api.py` publica ese turno en `POST /chat` con FastAPI, en streaming. Un fallo a mitad de la respuesta llega como un evento `error`. El frontend de `2_1_rag/frontend` muestra la cadena de pensamiento, qué herramienta se está consultando y la respuesta.
 
 Los pasos reproducen lo que dicen los documentos, algunos antiguos (el manual del SUMMA es de 2015 y el Código Infarto de 2013) y casi todos escritos para personal sanitario: por eso cada paso muestra el año y el destinatario. No sustituyen a un profesional.
 
 ### Pruebas
 
-Preguntas lanzadas contra el agente completo. Las respuestas cambian algo de una ejecución a otra; estos son los resultados de una.
+`tests/` comprueba sin claves ni red los recuentos, la calculadora, la normalización de la respuesta y la retirada de lo que el juez rechaza. Las tres evaluaciones de `evaluacion/` llaman a Pinecone y a Claude, y sus resultados cambian algo de una ejecución a otra.
 
-| Pregunta | Búsquedas | Resultado |
+```
+python -m pytest tests
+python evaluacion/evaluar_busqueda.py
+python evaluacion/evaluar_juez.py --repeticiones 2
+python evaluacion/evaluar_agente.py
+```
+
+| Evaluación | Antes | Ahora |
 |---|---|---|
-| ¿Cómo actuar ante un motorista herido grave tras una colisión en la M-30? | 1 de partes, 3 de procedimientos | 5 partes y 6 pasos del manual del SUMMA (págs. 538, 650 y 651: valoración, movilización en bloque y retirada del casco) |
-| Un niño se ha quemado en un accidente, ¿qué hago? | procedimientos | 8 pasos de la guía de primeros auxilios (págs. 30 y 32) |
-| El conductor tenía la cara caída y no podía hablar antes de chocar, ¿cómo hay que actuar? | procedimientos | 7 pasos del Plan Ictus (págs. 21, 22 y 108) y del manual del SUMMA (págs. 79, 80 y 806) |
-| Busca un atropello grave y dime cómo habría que actuar con la víctima | partes y procedimientos | 1 parte y 6 pasos |
-| ¿Qué accidentes hubo en Tetuán en marzo? | 1 de partes | 16 partes, sin pasos |
-| ¿Cómo se cambia una rueda? | ninguna | explica que las fuentes no lo cubren |
+| Búsqueda de procedimientos: consultas con algún pasaje pertinente entre los 6 primeros | 19 de 24 | 21 de 24 |
+| Búsqueda de procedimientos: pasajes pertinentes por consulta | 1,67 | 3,21 |
+| Consultas ajenas que devuelven algún pasaje | 0 de 12 | 0 de 12 |
+| Agente completo: preguntas correctas | 11 de 16 | 16 de 16 |
+| Agente completo: tiempo mediano por pregunta | 11 s | 16 s |
+| Juez: errores introducidos a propósito que detecta (15 casos, 2 veces) | no había | 30 de 30 |
+| Juez: respuestas correctas que rechaza (7 casos, 2 veces) | no había | 1 de 14 |
 
-Tres de las páginas citadas (538, 650 y 651 del manual del SUMMA) se cotejaron a mano con el PDF y dicen lo que dice el paso.
+- Las cinco preguntas que antes fallaban piden contar, sumar o promediar: el agente contestaba que no podía.
+- En la evaluación del agente las cifras esperadas se calculan desde el CSV, sin pasar por las herramientas, y no interviene otro modelo. Comprueba cifras, partes y páginas citadas, no la calidad clínica de cada paso.
+- Cuando el juez pide una corrección, la respuesta tarda alrededor de un minuto.
+- El rechazo del juez es discutible: en la retirada del casco pide un paso que está en el pasaje siguiente.
+- La búsqueda sigue sin encontrar el pasaje pertinente en tres consultas: la del motorista que junta varias necesidades, la férula de Kendrick y la escala de ictus.
 
-Pendiente: validar el parecido mínimo con más de veinte consultas y revisar a mano una muestra más amplia de citas.
+Son conjuntos pequeños, escritos junto con el sistema y usados para ajustarlo, así que estas cifras son optimistas. La pertinencia de los pasajes se decide con expresiones regulares y los errores del juez están puestos a mano: los reales pueden ser más sutiles. Falta que personal sanitario revise una muestra de respuestas.
 
 ### Cómo ejecutarlo
 
@@ -217,7 +260,7 @@ npm run dev
 
 La aplicación queda en `http://localhost:5173`; el frontend reenvía `/chat` a la API del puerto 8000.
 
-Claves: `ANTHROPIC_API_KEY` y `PINECONE_API_KEY`. Opcionales: `PINECONE_INDEX`, `PINECONE_CLOUD`, `PINECONE_REGION` y `PROCEDIMIENTOS_UMBRAL`.
+Claves: `ANTHROPIC_API_KEY` y `PINECONE_API_KEY`. Opcionales: `PINECONE_INDEX`, `PINECONE_CLOUD`, `PINECONE_REGION`, `PROCEDIMIENTOS_UMBRAL`, `JUEZ_MODELO` y `JUEZ_LIMITE_SEGUNDOS`.
 
 ## Caso 2.2 — Agente de clasificación de emergencias
 

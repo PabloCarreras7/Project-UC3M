@@ -564,7 +564,7 @@ def indexar(doc_id: str | None = None, force: bool = False) -> None:
     from embeddings import INDEX_NAME, ensure_index, get_embeddings
 
     index = ensure_index()
-    store = PineconeVectorStore(index=index, embedding=get_embeddings())
+    store = PineconeVectorStore(index=index, embedding=get_embeddings(progreso=True))
     for fuente in _seleccion(doc_id):
         docs = trocear(fuente)
         if not docs:

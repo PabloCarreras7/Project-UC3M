@@ -1,0 +1,115 @@
+{
+  "_nota": "Un pasaje cuenta como pertinente si su texto cumple la expresión regular: es una aproximación, no un juicio clínico.",
+  "clinicas": [
+    {
+      "consulta": "retirada del casco a un motorista accidentado",
+      "pertinente": "retirada del casco|retirar el casco|retire el casco|extracci[oó]n del casco|casco ha sido"
+    },
+    {
+      "consulta": "valoración inicial de un motorista politraumatizado tras colisión de tráfico, retirada del casco e inmovilización cervical",
+      "pertinente": "retirada del casco|retirar el casco|retire el casco|extracci[oó]n del casco|casco ha sido"
+    },
+    {
+      "consulta": "control de hemorragia externa grave con torniquete",
+      "pertinente": "torniquete"
+    },
+    {
+      "consulta": "fluidoterapia en el paciente gran quemado según superficie quemada",
+      "pertinente": "parkland"
+    },
+    {
+      "consulta": "inmovilización con collarín cervical",
+      "pertinente": "collar[ií]n"
+    },
+    {
+      "consulta": "férula de Kendrick para extraer a un atrapado en el vehículo",
+      "pertinente": "kendrick|ferno"
+    },
+    {
+      "consulta": "movilización en bloque y colocación en tablero espinal",
+      "pertinente": "tablero|en bloque"
+    },
+    {
+      "consulta": "triaje de múltiples víctimas en un accidente",
+      "pertinente": "triage|triaje"
+    },
+    {
+      "consulta": "neumotórax a tensión, descompresión con aguja",
+      "pertinente": "neumot[oó]rax a tensi[oó]n"
+    },
+    {
+      "consulta": "índice de shock frecuencia cardiaca y tensión arterial sistólica",
+      "pertinente": "[ií]ndice de shock"
+    },
+    {
+      "consulta": "presión de perfusión cerebral en traumatismo craneoencefálico",
+      "pertinente": "perfusi[oó]n cerebral|\\bPPC\\b"
+    },
+    {
+      "consulta": "fractura de pelvis inestable, inmovilización pélvica",
+      "pertinente": "p[eé]lvi"
+    },
+    {
+      "consulta": "conservación y transporte del miembro amputado",
+      "pertinente": "miembro amputado|parte amputada|segmento amputado|amputad"
+    },
+    {
+      "consulta": "síndrome de aplastamiento por atrapamiento prolongado",
+      "pertinente": "aplastamiento"
+    },
+    {
+      "consulta": "traumatismo en la mujer embarazada tras accidente de tráfico",
+      "pertinente": "embaraz|gestante"
+    },
+    {
+      "consulta": "volumen tidal en ventilación mecánica protectora por peso ideal",
+      "pertinente": "(VT|volumen (tidal|corriente)).{0,80}ml ?/ ?kg|ml ?/ ?kg.{0,40}peso ideal"
+    },
+    {
+      "consulta": "autonomía de la botella de oxígeno durante el traslado",
+      "pertinente": "autonom[ií]a|duraci[oó]n \\(min\\)"
+    },
+    {
+      "consulta": "reanimación cardiopulmonar del adulto, compresiones torácicas",
+      "pertinente": "compresiones"
+    },
+    {
+      "consulta": "niño con quemadura, primeros auxilios",
+      "pertinente": "quemadura"
+    },
+    {
+      "consulta": "escala de coma de Glasgow apertura ocular respuesta verbal motora",
+      "pertinente": "glasgow"
+    },
+    {
+      "consulta": "hipotermia, recalentamiento del paciente",
+      "pertinente": "hipotermia"
+    },
+    {
+      "consulta": "sospecha de ictus, escala prehospitalaria",
+      "pertinente": "cincinnati|RACE|NIHSS|melbourne|escala.{0,40}ictus|ictus.{0,60}escala"
+    },
+    {
+      "consulta": "dolor torácico con elevación del ST, angioplastia primaria",
+      "pertinente": "ICP|angioplastia"
+    },
+    {
+      "consulta": "traumatismo ocular, cuerpo extraño en el ojo",
+      "pertinente": "ocular|ojo"
+    }
+  ],
+  "ajenas": [
+    "abuela mareada",
+    "cómo cambiar una rueda",
+    "seguro del coche tras un accidente",
+    "receta de tortilla de patatas",
+    "renovar el carné de conducir",
+    "vertido de aceite en la calzada",
+    "mejor ruta para ir a Toledo",
+    "multa por exceso de velocidad",
+    "dar parte amistoso de accidente",
+    "precio de la gasolina",
+    "cortes de tráfico en la M-30",
+    "horario del centro de salud"
+  ]
+}

@@ -61,18 +61,19 @@ def require_pinecone_key() -> str:
     return key
 
 
-def get_embeddings() -> HuggingFaceEmbeddings:
+def get_embeddings(progreso: bool = False) -> HuggingFaceEmbeddings:
+    """Modelo local, cargado una vez. La barra de progreso solo interesa al indexar."""
     global _embeddings
     if _embeddings is None:
         _embeddings = HuggingFaceEmbeddings(
             model="Qwen/Qwen3-Embedding-0.6B",
-            show_progress=True,
             encode_kwargs={"normalize_embeddings": True},
             query_encode_kwargs={
                 "normalize_embeddings": True,
                 "prompt_name": "query",
             },
         )
+    _embeddings.show_progress = progreso
     return _embeddings
 
 
@@ -221,7 +222,7 @@ def index_descriptions(force: bool = False) -> None:
         print("Usa python embeddings.py --force para rehacerlo.")
         return
     docs = load_documents()
-    store = PineconeVectorStore(index=index, embedding=get_embeddings())
+    store = PineconeVectorStore(index=index, embedding=get_embeddings(progreso=True))
     # El id es el número de incidencia: al rehacer, cada vector sustituye al anterior.
     # Subida síncrona y en tandas cortas: una petición colgada falla en vez de bloquear.
     store.add_documents(

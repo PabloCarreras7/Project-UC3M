@@ -1,4 +1,4 @@
-"""Diagrama del agente RAG actual (agent.py, tools.py, api.py, procedimientos.py).
+"""Diagrama del agente RAG actual (agent.py, juez.py, tools.py, api.py, procedimientos.py).
 
 La estructura del grafo es la que devuelve agent.get_graph() con deepagents 0.7:
 __start__ -> PatchToolCallsMiddleware.before_agent -> model <-> tools -> __end__.
@@ -69,7 +69,7 @@ def main():
     box(ax, 1.75, 4.85, 3.8, 0.65, "PatchToolCalls · before_agent",
         "repara llamadas a herramientas sin respuesta", fill=GRAPH_FILL, edge=GRAPH_EDGE)
     box(ax, 1.75, 3.55, 3.8, 1.1, "model", "Claude Opus 5.5 · adaptive thinking, effort medium\n"
-        "system prompt: partes primero; procedimientos si se\npregunta cómo actuar; cada paso con su ref; JSON",
+        "system prompt: filtros exactos, cifras solo de\nherramientas, cada paso con su ref; JSON",
         fill=GRAPH_FILL, edge=GRAPH_EDGE, lw=1.8, title_size=11)
     box(ax, 2.55, 2.9, 2.2, 0.42, "__end__", fill="#d8d2fd", edge=LINE, round_=0.2)
 
@@ -81,13 +81,13 @@ def main():
     arrow(ax, (1.75, 3.8), (1.75, 4.4), dashed=True, rad=-1.6)
     ax.text(0.4, 4.1, "salto de\nmiddleware", fontsize=7.2, color=MUTED, va="center")
 
-    box(ax, 7.0, 3.45, 3.5, 1.75, "tools", "buscar_descripciones(pregunta, k, filtros exactos)\n"
-        "buscar_procedimientos(situacion, k, documento)\n"
-        "· mínimo de parecido y tope por documento\n"
-        "+ herramientas de deepagents (ficheros, task)", fill=TOOL_FILL, edge=TOOL_EDGE, lw=1.6,
+    box(ax, 7.0, 3.45, 3.5, 1.75, "tools", "buscar_descripciones · partes parecidos\n"
+        "contar_partes · listar_partes: exactas, con pandas\n"
+        "buscar_procedimientos · pasajes con su ref\n"
+        "calcular · cuentas con la fórmula del pasaje", fill=TOOL_FILL, edge=TOOL_EDGE, lw=1.6,
         title_size=11)
     arrow(ax, (5.55, 4.4), (7.0, 4.75), text="tool call", dashed=True, text_xy=(6.27, 4.85))
-    arrow(ax, (7.0, 3.85), (5.55, 3.85), text="partes y pasajes", dashed=True, text_xy=(6.27, 3.7))
+    arrow(ax, (7.0, 3.85), (5.55, 3.85), text="resultados", dashed=True, text_xy=(6.27, 3.7))
 
     # Recuperación (fuera del grafo): un índice, dos espacios de nombres
     box(ax, 6.0, 1.5, 4.5, 1.05, "Pinecone · índice accidentes-descripcion",
@@ -105,14 +105,17 @@ def main():
     arrow(ax, (9.42, 1.15), (9.42, 1.5))
     ax.text(8.25, 1.32, "indexación", fontsize=7.8, color=MUTED, ha="center", va="center")
 
-    # Salida
-    box(ax, 0.3, 0.35, 5.3, 1.45, "Respuesta · parse_answer()",
-        "JSON {note, incidents, actuacion: [paso, ref]}\n"
-        "el servidor convierte cada ref en documento, página y enlace,\n"
-        "y descarta las que no salieron de una búsqueda\n"
-        "el frontend muestra el razonamiento, la tabla y los pasos citados",
-        fill=IO_FILL, edge=LINE)
-    arrow(ax, (3.65, 2.9), (3.65, 1.8))
+    # Revisión y salida
+    box(ax, 0.3, 1.3, 5.3, 1.1, "Juez · juez.py", "Claude Opus 5.5 · compara la respuesta con la evidencia\n"
+        "puede usar leer_pasaje y contar_partes · devuelve problemas",
+        fill=GRAPH_FILL, edge=GRAPH_EDGE, lw=1.8)
+    arrow(ax, (3.65, 2.9), (3.65, 2.4), text="normalizar(): refs, partes y cálculos", text_xy=(3.65, 2.6))
+    arrow(ax, (0.75, 2.4), (1.75, 3.6), dashed=True, rad=-0.25)
+    ax.text(1.45, 3.02, "problema grave:\nuna corrección", fontsize=7.5, color=MUTED, va="center")
+    box(ax, 0.3, 0.1, 5.3, 0.85, "Respuesta",
+        "nota, tabla, partes, pasos citados, cálculos y juicio\n"
+        "lo que sigue siendo grave tras corregir se retira", fill=IO_FILL, edge=LINE)
+    arrow(ax, (3.65, 1.3), (3.65, 0.95))
 
     ax.set_title("Agente RAG actual (2_1_rag/agent.py)", fontsize=13, weight="bold", color=INK,
                  loc="left", x=0.02)

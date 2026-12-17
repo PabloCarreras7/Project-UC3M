@@ -22,7 +22,7 @@ MARCA_REVISION = "revision_automatica"
 class Evidencia:
     """Lo que han devuelto las herramientas en la conversación."""
 
-    refs: set[str] = field(default_factory=set)
+    pasajes: dict[str, str] = field(default_factory=dict)  # referencia y texto
     partes: dict[str, dict] = field(default_factory=dict)
     calculos: dict[str, dict] = field(default_factory=dict)
     preguntas: list[str] = field(default_factory=list)
@@ -48,7 +48,12 @@ def reunir_evidencia(messages: list) -> Evidencia:
                 }
             )
             if message.name == "buscar_procedimientos":
-                evidencia.refs.update(REF_PASAJE.findall(contenido))
+                cabeceras = list(REF_PASAJE.finditer(contenido))
+                finales = [match.start() for match in cabeceras[1:]] + [len(contenido)]
+                for match, final in zip(cabeceras, finales):
+                    # La primera línea es la cabecera: página, destinatario y parecido.
+                    _, _, texto = contenido[match.end() : final].partition("\n")
+                    evidencia.pasajes[match[1]] = texto
             elif message.name in ("buscar_descripciones", "listar_partes"):
                 for numero, fecha, distrito in CABECERA_PARTE.findall(contenido):
                     evidencia.partes[numero] = {"location": distrito.strip(), "date": fecha}
@@ -58,7 +63,15 @@ def reunir_evidencia(messages: list) -> Evidencia:
 
 
 def _vacia(note: str) -> dict:
-    return {"note": note, "stats": None, "incidents": [], "actuacion": [], "calculos": []}
+    return {
+        "note": note,
+        "stats": None,
+        "incidents": [],
+        "actuacion": [],
+        "calculos": [],
+        "grafico": None,
+        "mapa": None,
+    }
 
 
 def _tabla(raw: object) -> dict | None:
@@ -87,6 +100,10 @@ def normalizar(raw: str, evidencia: Evidencia) -> dict:
 
     respuesta = _vacia(str(data.get("note") or "").strip())
     respuesta["stats"] = _tabla(data.get("stats"))
+    # Solo dicen cómo dibujar: los datos del gráfico son la tabla y los del mapa, el CSV.
+    for clave in ("grafico", "mapa"):
+        if isinstance(data.get(clave), dict):
+            respuesta[clave] = data[clave]
     descartados = {"partes": 0, "pasos": 0, "cálculos": 0}
 
     for row in data.get("incidents") or []:
@@ -105,11 +122,12 @@ def normalizar(raw: str, evidencia: Evidencia) -> dict:
         if not isinstance(row, dict) or not str(row.get("paso") or "").strip():
             continue
         ref = str(row.get("ref") or "").strip().strip("[]")
-        cita = resolver_ref(ref) if ref in evidencia.refs else None
+        cita = resolver_ref(ref) if ref in evidencia.pasajes else None
         if cita is None:
             descartados["pasos"] += 1
             continue
-        respuesta["actuacion"].append({"paso": str(row["paso"]).strip(), **cita})
+        literal = str(row.get("cita") or "").strip()
+        respuesta["actuacion"].append({"paso": str(row["paso"]).strip(), "cita": literal, **cita})
 
     for item in dict.fromkeys(str(item).strip("[] ") for item in data.get("calculos") or []):
         calculo = evidencia.calculos.get(item)

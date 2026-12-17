@@ -20,6 +20,8 @@ pinecone
 langchain-pinecone
 langchain-text-splitters
 pymupdf
+pypdfium2
+pillow
 fastapi
 uvicorn
 pytest

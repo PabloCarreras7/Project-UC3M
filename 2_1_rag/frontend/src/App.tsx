@@ -1,6 +1,13 @@
-import { useRef, useState } from "react"
-import { Wrench } from "lucide-react"
+import { lazy, Suspense, useEffect, useRef, useState } from "react"
+import { AppWindow, ChartColumn, MapPin, Table2, Wrench } from "lucide-react"
+import { Artefacto, BOTON, Creando } from "@/components/artefactos/artefacto"
+import { Fragmento } from "@/components/artefactos/fragmento"
 import { AIChatInput } from "@/components/ui/ai-chat-input"
+import type { Cita, GraficoDatos, MapaDatos, Paso, Stats } from "@/types"
+
+// Pesan bastante: se cargan con el primer gráfico o el primer mapa.
+const Grafico = lazy(() => import("@/components/artefactos/grafico"))
+const Mapa = lazy(() => import("@/components/artefactos/mapa"))
 
 const TOOL_HOLD_MS = 3000
 
@@ -11,20 +18,6 @@ type Incident = {
   happened: string
 }
 
-type Paso = {
-  paso: string
-  fuente: string
-  anio: number | null
-  audiencia: string
-  pagina: number
-  url: string
-}
-
-type Stats = {
-  columns: string[]
-  rows: string[][]
-}
-
 type Calculo = {
   id: string
   concepto: string
@@ -32,7 +25,7 @@ type Calculo = {
   variables: Record<string, number>
   texto: string
   sin_origen: string[]
-  cita: Omit<Paso, "paso"> | null
+  cita: Cita | null
 }
 
 type Juicio = {
@@ -44,7 +37,7 @@ type Juicio = {
 
 type Step = {
   id: string
-  kind: "thinking" | "tool"
+  kind: "thinking" | "tool" | "artefacto"
   text: string
   active: boolean
 }
@@ -66,6 +59,8 @@ type Message = {
   actuacion: Paso[]
   stats: Stats | null
   calculos: Calculo[]
+  grafico: GraficoDatos | null
+  mapa: MapaDatos | null
   juicio: Juicio | null
   note: string
   pending: boolean
@@ -73,7 +68,7 @@ type Message = {
 
 type TrailNode = {
   key: string
-  kind: "thinking" | "tool"
+  kind: "thinking" | "tool" | "artefacto"
   text: string
   active: boolean
 }
@@ -86,6 +81,8 @@ const emptyAssistant = (): Message => ({
   actuacion: [],
   stats: null,
   calculos: [],
+  grafico: null,
+  mapa: null,
   juicio: null,
   note: "",
   pending: true,
@@ -102,10 +99,10 @@ const splitThought = (text: string) => {
 const trailNodes = (steps: Step[]): TrailNode[] => {
   const nodes: TrailNode[] = []
   for (const step of steps) {
-    if (step.kind === "tool") {
+    if (step.kind !== "thinking") {
       nodes.push({
         key: step.id,
-        kind: "tool",
+        kind: step.kind,
         text: step.text,
         active: step.active,
       })
@@ -153,9 +150,13 @@ const ProcessTrail = ({ steps }: { steps: Step[] }) => {
               index < nodes.length - 1 ? "pb-3" : ""
             }`}
           >
-            {node.kind === "tool" ? (
+            {node.kind !== "thinking" ? (
               <span className="inline-flex items-center gap-2 text-zinc-600">
-                <Wrench size={14} className={node.active ? "animate-pulse" : ""} />
+                {node.kind === "tool" ? (
+                  <Wrench size={14} className={node.active ? "animate-pulse" : ""} />
+                ) : (
+                  <AppWindow size={14} className={node.active ? "animate-pulse" : ""} />
+                )}
                 {node.text}
               </span>
             ) : (
@@ -171,7 +172,7 @@ const ProcessTrail = ({ steps }: { steps: Step[] }) => {
 const numero = (value: number) => value.toLocaleString("es-ES", { maximumFractionDigits: 4 })
 
 const StatsTable = ({ stats }: { stats: Stats }) => (
-  <div className="mb-3 overflow-x-auto rounded-2xl border border-zinc-200 bg-white shadow-sm">
+  <div className="overflow-x-auto">
     <table className="w-full border-collapse text-left text-sm">
       <thead className="bg-zinc-50 text-xs uppercase tracking-wide text-zinc-500">
         <tr>
@@ -225,21 +226,59 @@ const Calculos = ({ calculos }: { calculos: Calculo[] }) => (
               Dato supuesto, no consta en la pregunta ni en las fuentes: {calculo.sin_origen.join(", ")}
             </p>
           )}
-          {calculo.cita && (
-            <a
-              href={calculo.cita.url}
-              target="_blank"
-              rel="noreferrer"
-              className="block text-xs leading-5 text-zinc-500 underline decoration-zinc-300 underline-offset-2 hover:text-zinc-800"
-            >
-              Fórmula: {calculo.cita.fuente}
-              {calculo.cita.anio ? ` (${calculo.cita.anio})` : ""} · pág. {calculo.cita.pagina}
-            </a>
-          )}
+          {calculo.cita && <Fragmento cita={calculo.cita} />}
         </li>
       ))}
     </ul>
   </div>
+)
+
+/** Gráfico con los datos de la consulta y, en la otra pestaña, la tabla completa. */
+const ArtefactoGrafico = ({ datos, stats }: { datos: GraficoDatos; stats: Stats }) => {
+  const [vista, setVista] = useState<"grafico" | "tabla">("grafico")
+  const otra = vista === "grafico" ? "tabla" : "grafico"
+  const Icono = otra === "tabla" ? Table2 : ChartColumn
+  return (
+    <Artefacto
+      icono={ChartColumn}
+      titulo={datos.titulo}
+      detalle={`Gráfico · ${datos.series.join(", ")} por ${datos.eje}`}
+      acciones={
+        <button
+          type="button"
+          className={BOTON}
+          onClick={() => setVista(otra)}
+          aria-label={otra === "tabla" ? "Ver la tabla" : "Ver el gráfico"}
+        >
+          <Icono size={15} />
+        </button>
+      }
+      contenido={(ampliado) =>
+        vista === "tabla" ? (
+          <div className={ampliado ? "h-full overflow-y-auto" : ""}>
+            <StatsTable stats={stats} />
+          </div>
+        ) : (
+          <Suspense fallback={<Creando alto="h-[280px]" />}>
+            <Grafico datos={datos} ampliado={ampliado} />
+          </Suspense>
+        )
+      }
+    />
+  )
+}
+
+const ArtefactoMapa = ({ datos }: { datos: MapaDatos }) => (
+  <Artefacto
+    icono={MapPin}
+    titulo={datos.titulo}
+    detalle={`Mapa · ${datos.partes.length.toLocaleString("es-ES", { useGrouping: true })} accidente${datos.partes.length === 1 ? "" : "s"} · ${datos.criterio}`}
+    contenido={(ampliado) => (
+      <Suspense fallback={<Creando alto="h-[480px]" />}>
+        <Mapa datos={datos} ampliado={ampliado} />
+      </Suspense>
+    )}
+  />
 )
 
 const JUICIO = {
@@ -276,6 +315,7 @@ const Demo = () => {
   const [messages, setMessages] = useState<Message[]>([])
   const [threadId, setThreadId] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
+  const ultimaPregunta = useRef<HTMLDivElement>(null)
   const toolQueue = useRef<string[]>([])
   const stepCounter = useRef(0)
 
@@ -289,6 +329,11 @@ const Demo = () => {
     })
   }
 
+  // Una respuesta con mapa ocupa más que la pantalla: la pregunta nueva quedaría fuera de la vista.
+  useEffect(() => {
+    if (messages.length) ultimaPregunta.current?.scrollIntoView({ behavior: "smooth" })
+  }, [messages.length])
+
   const ask = async (pregunta: string) => {
     setMessages((current) => [
       ...current,
@@ -300,6 +345,8 @@ const Demo = () => {
         actuacion: [],
         stats: null,
         calculos: [],
+        grafico: null,
+        mapa: null,
         juicio: null,
         note: "",
         pending: false,
@@ -340,6 +387,9 @@ const Demo = () => {
             actuacion?: Paso[]
             stats?: Stats | null
             calculos?: Calculo[]
+            titulo?: string
+            grafico?: GraficoDatos | null
+            mapa?: MapaDatos | null
             juicio?: Juicio
           }
           if (event.type === "thread" && event.thread_id) {
@@ -360,22 +410,29 @@ const Demo = () => {
               }
               return { ...message, steps }
             })
-          } else if (event.type === "tool" && event.status === "start") {
+          } else if (
+            (event.type === "tool" || event.type === "artefacto") &&
+            event.status === "start"
+          ) {
+            const kind = event.type
             // El agente puede lanzar las dos herramientas a la vez: cada paso se
             // cierra por el id de su llamada, no por orden de llegada.
             const id = event.id ?? `tool-${stepCounter.current++}`
             if (!event.id) toolQueue.current.push(id)
-            const text = TOOL_LABELS[event.name ?? ""] ?? "Consultando la herramienta"
+            const text =
+              kind === "artefacto"
+                ? `Creando artefacto: ${event.titulo ?? ""}`
+                : (TOOL_LABELS[event.name ?? ""] ?? "Consultando la herramienta")
             patchAssistant((message) => ({
               ...message,
               steps: [
                 ...message.steps.map((step) =>
                   step.kind === "thinking" ? { ...step, active: false } : step,
                 ),
-                { id, kind: "tool", text, active: true },
+                { id, kind, text, active: true },
               ],
             }))
-          } else if (event.type === "tool") {
+          } else if (event.type === "tool" || event.type === "artefacto") {
             const id = event.id ?? toolQueue.current.shift()
             if (id) {
               window.setTimeout(() => {
@@ -400,6 +457,8 @@ const Demo = () => {
               actuacion: event.actuacion ?? [],
               stats: event.stats ?? null,
               calculos: event.calculos ?? [],
+              grafico: event.grafico ?? null,
+              mapa: event.mapa ?? null,
               juicio: event.juicio ?? null,
               pending: false,
             }))
@@ -435,7 +494,11 @@ const Demo = () => {
         <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
           {messages.map((message, index) =>
             message.role === "user" ? (
-              <div key={index} className="flex items-center justify-end gap-2">
+              <div
+                key={index}
+                ref={index === messages.length - 2 ? ultimaPregunta : undefined}
+                className="flex scroll-mt-6 items-center justify-end gap-2"
+              >
                 <div className="max-w-[60%] rounded-2xl bg-[#ececec] px-3 py-1.5 text-[13px] leading-5 text-[#0d0d0d]">
                   {message.text}
                 </div>
@@ -466,7 +529,15 @@ const Demo = () => {
                       {message.note}
                     </p>
                   )}
-                  {message.stats && <StatsTable stats={message.stats} />}
+                  {message.stats && message.grafico && (
+                    <ArtefactoGrafico datos={message.grafico} stats={message.stats} />
+                  )}
+                  {message.stats && !message.grafico && (
+                    <div className="mb-3 overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm">
+                      <StatsTable stats={message.stats} />
+                    </div>
+                  )}
+                  {message.mapa && <ArtefactoMapa datos={message.mapa} />}
                   {message.incidents.length > 0 && (
                     <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm">
                       <table className="w-full border-collapse text-left text-sm">
@@ -507,20 +578,11 @@ const Demo = () => {
                       <p className="mb-3 text-xs font-medium uppercase tracking-wide text-zinc-500">
                         Cómo actuar según los procedimientos
                       </p>
-                      <ol className="list-decimal space-y-3 pl-5 text-sm leading-6 text-zinc-800 marker:text-zinc-400">
+                      <ol className="list-decimal space-y-5 pl-5 text-sm leading-6 text-zinc-800 marker:text-zinc-400">
                         {message.actuacion.map((paso, position) => (
                           <li key={position}>
                             {paso.paso}
-                            <a
-                              href={paso.url}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="mt-0.5 block text-xs leading-5 text-zinc-500 underline decoration-zinc-300 underline-offset-2 hover:text-zinc-800"
-                            >
-                              {paso.fuente}
-                              {paso.anio ? ` (${paso.anio})` : ""} · pág. {paso.pagina} · para{" "}
-                              {paso.audiencia}
-                            </a>
+                            <Fragmento cita={paso} />
                           </li>
                         ))}
                       </ol>

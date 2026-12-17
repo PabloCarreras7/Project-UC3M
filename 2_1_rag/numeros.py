@@ -60,6 +60,21 @@ def sin_respaldo(texto: str, conocidos: set[float]) -> list[str]:
     return faltan
 
 
+def leer_cifra(celda: str) -> tuple[float, str] | None:
+    """Valor y unidad de una celda que solo tiene una cifra: «13,33 %» → (13.33, "%")."""
+    partes = re.fullmatch(r"\s*(-?)(\d[\d.,]*)\s*(\D{0,12})", celda)
+    if not partes:
+        return None
+    texto = partes[2].rstrip(".,")
+    # En español el punto es de millar y la coma, decimal; «2.5» solo puede ser 2,5.
+    if not re.fullmatch(r"\d{1,3}(\.\d{3})+(,\d+)?|\d+([.,]\d+)?", texto):
+        return None
+    if re.fullmatch(r"\d{1,3}(\.\d{3})+(,\d+)?", texto):
+        texto = texto.replace(".", "")
+    valor = float(texto.replace(",", "."))
+    return (-valor if partes[1] else valor), partes[3].strip()
+
+
 def formato(valor: float) -> str:
     """Número con coma decimal y punto de millar: 5600 → «5.600», 2.6462 → «2,65»."""
     if abs(valor) >= 100 or float(valor).is_integer():

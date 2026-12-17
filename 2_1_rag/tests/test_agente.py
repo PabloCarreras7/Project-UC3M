@@ -164,3 +164,16 @@ def test_un_juez_colgado_no_retiene_la_respuesta(monkeypatch):
 def test_sin_juez_la_respuesta_lo_dice(monkeypatch):
     salida, _ = _turno(monkeypatch, ["sin_revisar"])
     assert salida["actuacion"] and salida["juicio"]["estado"] == "sin_revisar"
+
+
+def test_si_falla_la_traduccion_se_ve_el_original(monkeypatch):
+    class Roto:
+        async def astream(self, mensajes):
+            raise RuntimeError("sin servicio")
+            yield
+
+    async def reunir():
+        return [trozo async for trozo in agent.traducir("I need the total.")]
+
+    monkeypatch.setattr(agent, "traductor", Roto())
+    assert asyncio.run(reunir()) == ["I need the total."]

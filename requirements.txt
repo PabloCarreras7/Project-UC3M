@@ -22,3 +22,4 @@ langchain-text-splitters
 pymupdf
 fastapi
 uvicorn
+pytest

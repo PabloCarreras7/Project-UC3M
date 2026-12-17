@@ -1,14 +1,27 @@
+"""Agente de consulta con revisión: el agente redacta, el juez comprueba y, si encuentra
+algo grave, el agente corrige una vez. Lo que siga mal después no llega al lector.
+
+    python agent.py "¿Cuántos accidentes graves hubo en la M-30?"
+"""
+
+import asyncio
 import json
 import os
-import re
 import sys
 from collections.abc import AsyncIterator
 from pathlib import Path
 
+from deepagents import (
+    GeneralPurposeSubagentProfile,
+    HarnessProfile,
+    create_deep_agent,
+    register_harness_profile,
+)
 from dotenv import load_dotenv
+from langchain.agents.middleware import AgentMiddleware
 from langchain_anthropic import ChatAnthropic
+from langchain_core.messages import HumanMessage
 from langgraph.checkpoint.memory import MemorySaver
-from deepagents import create_deep_agent
 
 ROOT = Path(__file__).resolve().parents[1]
 load_dotenv(ROOT / ".env")
@@ -16,69 +29,126 @@ load_dotenv(ROOT / ".env")
 if not os.environ.get("ANTHROPIC_API_KEY"):
     raise RuntimeError("Falta ANTHROPIC_API_KEY en el entorno o en el fichero .env")
 
-from procedimientos import resolver_ref
-from tools import buscar_descripciones, buscar_procedimientos
+from juez import juzgar, pedir_correccion
+from respuesta import MARCA_REVISION, normalizar, reunir_evidencia, retirar
+from tools import HERRAMIENTAS
 
-HERRAMIENTAS = ("buscar_descripciones", "buscar_procedimientos")
-# Referencia de un pasaje tal como la escribe buscar_procedimientos: [documento#p0123#00]
-REF_PASAJE = re.compile(r"\[([a-z0-9-]+#p\d{4}#\d{2,})\]")
+NOMBRES = {getattr(tool, "name", None) or tool.__name__ for tool in HERRAMIENTAS}
+MODELO = "claude-opus-5-5"
+MAX_CORRECCIONES = 1
 
-SYSTEM_PROMPT = """Eres un agente de consulta sobre accidentes de tráfico atendidos en Madrid.
-Tienes dos fuentes y ninguna más:
-- buscar_descripciones: los partes de accidentes. Dicen qué ocurrió.
-- buscar_procedimientos: procedimientos médicos oficiales de la Comunidad de Madrid. Dicen cómo actuar.
+SYSTEM_PROMPT = """Eres un agente de consulta sobre accidentes de tráfico atendidos en Madrid en 2024.
+Tienes dos fuentes y ninguna más: los partes de accidentes, que dicen qué ocurrió, y los
+procedimientos médicos oficiales de la Comunidad de Madrid, que dicen cómo actuar.
 
 Partes
-Llama a buscar_descripciones antes de responder sobre accidentes.
-Cada informe trae la fila completa del parte: lugar, vehículos, heridos, gravedad y descripción.
-Si la pregunta fija un distrito, una carretera, unas fechas o la gravedad, pásalo como filtro
-de la herramienta: el filtro es exacto y el parecido del texto no.
+- contar_partes: cuántos, totales, medias, porcentajes, comparaciones y rankings. Es exacta.
+- listar_partes: «todos los partes que…» y palabras concretas de la descripción (un hospital,
+  una calle, fuga, incendio). Pasa en texto_contiene raíces y variantes de escritura.
+- buscar_descripciones: qué ocurrió o cómo, por parecido de significado. Devuelve unos pocos.
+Si la pregunta fija un distrito, una carretera, unas fechas o la gravedad, pásalo en filtros:
+el filtro es exacto y el parecido del texto no.
 «Grave» significa heridos graves o víctimas mortales (campo grave), no lo que diga la descripción.
-No calcules totales ni medias: la herramienta encuentra informes parecidos, no cuenta filas.
 Incluye solo incidentes que respondan a la pregunta.
+
+Cifras
+Toda cifra sale de contar_partes, de calcular o de un pasaje. No cuentes partes a mano ni hagas
+cuentas de cabeza, aunque sean fáciles: usa calcular, también para los pasos intermedios.
+Con una fórmula de un procedimiento, recupera antes el pasaje y pásalo en ref. Si falta un dato
+del caso (el peso, la edad), no lo supongas: da la fórmula en un paso y di en la nota qué falta.
 
 Cómo actuar
 Usa buscar_procedimientos cuando la pregunta pida cómo actuar o describa un accidente y sus
-víctimas. No la uses si solo se piden partes.
+víctimas. No la uses si solo se piden partes o cifras.
 Si la pregunta parte de unos partes, recupéralos primero y saca de ellos la situación:
 mecanismo del accidente, víctimas y lesiones.
-Haz una búsqueda por cada necesidad asistencial distinta, tres como máximo, con una frase en
-vocabulario clínico, sin carretera, distrito, fecha ni número de incidencia.
+Haz una búsqueda por cada necesidad asistencial distinta, cuatro como máximo, con una frase en
+vocabulario clínico, sin carretera, distrito, fecha ni número de incidencia. Si la víctima es
+un motorista, la retirada del casco es una necesidad propia.
 Cada paso de «actuacion» sale de un pasaje recuperado que trata de esa situación y lleva su
-ref, copiada tal cual de los corchetes del pasaje. No añadas pasos de tu propio conocimiento
-ni cites un pasaje que hable de otra cosa.
+ref, copiada tal cual de los corchetes del pasaje. Conserva sus condiciones: a quién se aplica,
+cuándo y con qué límites. No añadas pasos de tu propio conocimiento ni cites un pasaje que
+hable de otra cosa.
 Ordena los pasos según se aplican. Los documentos para personal sanitario describen la
 actuación profesional; los de población general, primeros auxilios: no los mezcles sin decirlo.
 Si ningún pasaje responde, deja «actuacion» vacía y dilo en la nota.
 
-Tu mensaje final es únicamente este JSON, sin markdown. Las dos listas pueden ir vacías:
+Tu mensaje final es únicamente este JSON, sin markdown. Las listas pueden ir vacías:
 {
-  "note": "una frase si hace falta aclarar algo, si no cadena vacía",
+  "note": "la respuesta en una o dos frases, con la cifra si la pregunta pide una; cadena vacía si lo demás basta",
+  "stats": {
+    "columns": ["nombre de cada columna"],
+    "rows": [["una fila por grupo, con un valor por columna"]]
+  },
   "incidents": [
-    {
-      "incident": "numero_incidencia",
-      "location": "distrito",
-      "date": "fecha",
-      "happened": "qué ocurrió, en una o dos frases"
-    }
+    {"incident": "numero_incidencia", "happened": "qué ocurrió, en una o dos frases"}
   ],
   "actuacion": [
-    {
-      "paso": "qué hacer, en una o dos frases fieles al pasaje",
-      "ref": "referencia del pasaje"
-    }
-  ]
-}"""
+    {"paso": "qué hacer, en una o dos frases fieles al pasaje", "ref": "referencia del pasaje"}
+  ],
+  "calculos": ["identificador calc-… de cada cuenta que el lector deba ver"]
+}
+stats es la tabla de un desglose o una comparación; pon null si no la hay."""
+
+
+
+def ordenar_resultados(messages: list) -> list:
+    """Coloca los resultados de herramientas en el orden en que se pidieron."""
+    ordenados: list = []
+    i = 0
+    while i < len(messages):
+        fin = i
+        while fin < len(messages) and messages[fin].type == "tool":
+            fin += 1
+        if fin == i:
+            ordenados.append(messages[i])
+            i += 1
+            continue
+        llamadas = getattr(ordenados[-1], "tool_calls", None) if ordenados else None
+        posicion = {call["id"]: orden for orden, call in enumerate(llamadas or [])}
+        ordenados += sorted(
+            messages[i:fin], key=lambda item: posicion.get(item.tool_call_id, len(posicion))
+        )
+        i = fin
+    return ordenados
+
+
+class OrdenEstable(AgentMiddleware):
+    """Envía siempre el mismo historial.
+
+    Al retomar una conversación, LangGraph puede devolver los resultados de búsquedas paralelas
+    en otro orden. Claude Opus 5.5 comprueba que el historial no ha cambiado y, si cambia,
+    rechaza la petición: sin esto, la segunda pregunta de una conversación falla con un 400.
+    """
+
+    def wrap_model_call(self, request, handler):
+        return handler(request.override(messages=ordenar_resultados(request.messages)))
+
+    async def awrap_model_call(self, request, handler):
+        return await handler(request.override(messages=ordenar_resultados(request.messages)))
+
+
+# Deep Agents añade herramientas de ficheros y un subagente que este caso no usa: se quitan.
+register_harness_profile(
+    f"anthropic:{MODELO}",
+    HarnessProfile(
+        excluded_tools=frozenset(
+            {"ls", "read_file", "write_file", "edit_file", "delete", "glob", "grep", "execute", "write_todos"}
+        ),
+        general_purpose_subagent=GeneralPurposeSubagentProfile(enabled=False),
+    ),
+)
 
 agent = create_deep_agent(
     model=ChatAnthropic(
-        model="claude-opus-5-5",
+        model=MODELO,
         thinking={"type": "adaptive", "display": "summarized"},
         effort="medium",
         max_tokens=16000,
     ),
-    tools=[buscar_descripciones, buscar_procedimientos],
+    tools=HERRAMIENTAS,
     system_prompt=SYSTEM_PROMPT,
+    middleware=[OrdenEstable()],
     checkpointer=MemorySaver(),
 )
 
@@ -108,77 +178,21 @@ def _parts(content: object):
                 yield ("text", piece)
 
 
-def refs_recuperadas(messages: list) -> set[str]:
-    """Referencias que buscar_procedimientos ha devuelto en la conversación."""
-    refs: set[str] = set()
-    for message in messages:
-        if getattr(message, "type", None) != "tool" or message.name != "buscar_procedimientos":
-            continue
-        content = message.content if isinstance(message.content, str) else str(message.content)
-        refs.update(REF_PASAJE.findall(content))
-    return refs
-
-
-def parse_answer(raw: str, refs_validas: set[str] | None = None) -> dict:
-    """Normaliza el JSON del modelo. La cita de cada paso la pone el servidor, no el modelo:
-    un paso cuya ref no existe o no salió de una búsqueda se descarta."""
-    text = raw.strip()
-    if text.startswith("```"):
-        text = text.split("\n", 1)[-1].rsplit("```", 1)[0].strip()
-    start = text.find("{")
-    end = text.rfind("}")
-    if start < 0 or end <= start:
-        return {"note": text, "incidents": [], "actuacion": []}
-    try:
-        data = json.loads(text[start : end + 1])
-    except json.JSONDecodeError:
-        return {"note": text, "incidents": [], "actuacion": []}
-    incidents = []
-    for row in data.get("incidents") or []:
-        if not isinstance(row, dict):
-            continue
-        incidents.append(
-            {
-                "incident": str(row.get("incident") or ""),
-                "location": str(row.get("location") or ""),
-                "date": str(row.get("date") or ""),
-                "happened": str(row.get("happened") or ""),
-            }
-        )
-    actuacion = []
-    descartados = 0
-    for row in data.get("actuacion") or []:
-        if not isinstance(row, dict) or not str(row.get("paso") or "").strip():
-            continue
-        ref = str(row.get("ref") or "").strip().strip("[]")
-        cita = resolver_ref(ref)
-        if cita is None or (refs_validas is not None and ref not in refs_validas):
-            descartados += 1
-            continue
-        actuacion.append({"paso": str(row["paso"]).strip(), **cita})
-    note = str(data.get("note") or "")
-    if descartados:
-        aviso = f"Se han omitido {descartados} pasos que no citaban un pasaje recuperado."
-        note = f"{note} {aviso}".strip()
-    return {"note": note, "incidents": incidents, "actuacion": actuacion}
-
-
-async def stream_turn(pregunta: str, thread_id: str) -> AsyncIterator[dict]:
-    """Emite pensamiento, llamadas a herramientas y la respuesta final."""
+async def _redactar(mensaje: HumanMessage, config: dict) -> AsyncIterator[dict]:
+    """Una pasada del agente: emite pensamiento, llamadas a herramientas y el borrador."""
     seen_thinking = ""
     answer_text = ""
-    config = {"configurable": {"thread_id": thread_id}}
     async for event in agent.astream_events(
-        {"messages": [{"role": "user", "content": pregunta}]},
+        {"messages": [mensaje]},
         config=config,
         version="v2",
     ):
         name = event.get("event")
         tool_name = event.get("name")
-        # Las dos herramientas pueden ir en paralelo: el id empareja cada inicio con su final.
-        if name == "on_tool_start" and tool_name in HERRAMIENTAS:
+        # Las herramientas pueden ir en paralelo: el id empareja cada inicio con su final.
+        if name == "on_tool_start" and tool_name in NOMBRES:
             yield {"type": "tool", "status": "start", "name": tool_name, "id": event["run_id"]}
-        elif name in ("on_tool_end", "on_tool_error") and tool_name in HERRAMIENTAS:
+        elif name in ("on_tool_end", "on_tool_error") and tool_name in NOMBRES:
             yield {"type": "tool", "status": "end", "name": tool_name, "id": event["run_id"]}
         elif name == "on_chat_model_stream":
             chunk = event.get("data", {}).get("chunk")
@@ -216,21 +230,48 @@ async def stream_turn(pregunta: str, thread_id: str) -> AsyncIterator[dict]:
             joined_text = "".join(text_parts).strip()
             if joined_text:
                 answer_text = joined_text
-    state = await agent.aget_state(config)
-    refs = refs_recuperadas(state.values.get("messages", []))
-    yield {"type": "answer", **parse_answer(answer_text, refs)}
+    yield {"type": "draft", "text": answer_text}
 
 
-def responder(pregunta: str, thread_id: str = "cli") -> dict:
-    """Devuelve la respuesta del agente a una pregunta, ya normalizada."""
-    result = agent.invoke(
-        {"messages": [{"role": "user", "content": pregunta}]},
-        config={"configurable": {"thread_id": thread_id}},
-    )
-    text = "\n".join(piece for kind, piece in _parts(result["messages"][-1].content) if kind == "text")
-    return parse_answer(text, refs_recuperadas(result["messages"]))
+async def stream_turn(pregunta: str, thread_id: str) -> AsyncIterator[dict]:
+    """Emite pensamiento, herramientas, cada revisión del juez y la respuesta final."""
+    config = {"configurable": {"thread_id": thread_id}}
+    mensaje = HumanMessage(pregunta)
+    for ronda in range(MAX_CORRECCIONES + 1):
+        borrador = ""
+        async for event in _redactar(mensaje, config):
+            if event["type"] == "draft":
+                borrador = event["text"]
+            else:
+                yield event
+        state = await agent.aget_state(config)
+        evidencia = reunir_evidencia(state.values.get("messages", []))
+        respuesta = normalizar(borrador, evidencia)
+
+        revision = f"juez-{thread_id}-{len(evidencia.preguntas)}-{ronda}"
+        yield {"type": "tool", "status": "start", "name": "juez", "id": revision}
+        juicio = await juzgar(respuesta, evidencia)
+        yield {"type": "tool", "status": "end", "name": "juez", "id": revision}
+        if juicio["estado"] != "con_problemas" or ronda == MAX_CORRECCIONES:
+            break
+        mensaje = HumanMessage(
+            pedir_correccion(juicio), additional_kwargs={MARCA_REVISION: True}
+        )
+
+    if juicio["estado"] == "con_problemas":
+        respuesta = retirar(respuesta, juicio["problemas"])
+    yield {"type": "answer", **respuesta, "juicio": {**juicio, "correcciones": ronda}}
+
+
+async def responder(pregunta: str, thread_id: str = "cli") -> dict:
+    """Devuelve la respuesta revisada a una pregunta, sin los pasos intermedios."""
+    respuesta: dict = {}
+    async for event in stream_turn(pregunta, thread_id):
+        if event["type"] == "answer":
+            respuesta = {clave: valor for clave, valor in event.items() if clave != "type"}
+    return respuesta
 
 
 if __name__ == "__main__":
     pregunta = " ".join(sys.argv[1:]) or input("Pregunta: ")
-    print(json.dumps(responder(pregunta), ensure_ascii=False, indent=2))
+    print(json.dumps(asyncio.run(responder(pregunta)), ensure_ascii=False, indent=2))

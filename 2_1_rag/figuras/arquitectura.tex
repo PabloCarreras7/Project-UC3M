@@ -1,0 +1,106 @@
+% Arquitectura del sistema del caso 2.1. Desde 2_1_rag/figuras:
+%
+%   tectonic arquitectura.tex
+%   python -c "import pymupdf; pymupdf.open('arquitectura.pdf')[0].get_pixmap(dpi=200).save('arquitectura.png')"
+%
+% Los logos de logos/ salen de los paquetes de npm @iconify-json/logos (CC0) y
+% @lobehub/icons-static-svg (MIT, solo LangGraph y Qwen). Las marcas son de sus propietarios.
+\documentclass[border=8pt]{standalone}
+\usepackage[default]{sourcesanspro}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+
+\definecolor{tinta}{HTML}{1F2328}
+\definecolor{gris}{HTML}{59636E}
+\definecolor{linea}{HTML}{C4CAD1}
+\definecolor{azul}{HTML}{2A78D6}
+\definecolor{naranja}{HTML}{EB6834}
+\definecolor{verde}{HTML}{1BAF7A}
+
+\newcommand{\logo}[2][0.62]{\includegraphics[height=#1cm,width=1.25cm,keepaspectratio]{logos/#2.pdf}}
+
+% \zona{x0}{y0}{x1}{y1}{color}{título}
+\newcommand{\zona}[6]{%
+  \draw[#5, fill=#5!5, line width=0.9pt, rounded corners=7pt] (#1,#2) rectangle (#3,#4);
+  \node[anchor=north west, text=#5!85!black, font=\bfseries\large, inner sep=0pt] at (#1+0.35,#4-0.22) {\strut #6};}
+
+% \ficha{x0}{y0}{x1}{y1}{color}{logos}{título}{detalle}
+\newcommand{\ficha}[8]{%
+  \draw[#5!60, fill=white, line width=0.8pt, rounded corners=5pt] (#1,#2) rectangle (#3,#4);
+  \node[align=center, text=gris, inner sep=0pt] at ({(#1+#3)/2},{(#2+#4)/2}) {%
+    #6\\[5pt]{\color{tinta}\bfseries\large #7}\\[2pt]#8};}
+
+\tikzset{
+  flecha/.style={-{Stealth[length=7pt,width=6pt]}, draw=gris, line width=1.1pt},
+  doble/.style={{Stealth[length=7pt,width=6pt]}-{Stealth[length=7pt,width=6pt]}, draw=gris, line width=1.1pt},
+  rotulo/.style={text=gris, align=center, inner sep=2pt},
+}
+
+\begin{document}
+\begin{tikzpicture}
+
+% Aplicación
+\zona{0}{11.2}{10}{16}{gris}{Aplicación}
+\ficha{0.35}{11.6}{4.45}{15}{gris}
+  {\logo{react}\enspace\logo{typescript}\enspace\logo{vite}\enspace\logo[0.45]{tailwind}}
+  {Frontend}{React, TypeScript,\\Vite y Tailwind CSS}
+\ficha{6.15}{11.6}{9.65}{15}{gris}
+  {\logo{fastapi}\enspace\logo{pydantic}}
+  {API}{FastAPI y Pydantic}
+\draw[doble] (4.5,13.3) -- node[rotulo, above] {SSE} (6.1,13.3);
+
+% Agentes
+\zona{11.6}{11.2}{25}{16}{azul}{Agentes}
+\node[anchor=north east, inner sep=0pt] at (24.65,15.8)
+  {\color{gris}\logo[0.5]{langchain}\enspace\raisebox{0.1cm}{LangChain y Deep Agents}\qquad\logo[0.5]{langgraph}\enspace\raisebox{0.1cm}{LangGraph}};
+\ficha{11.95}{11.6}{16.45}{15}{azul}
+  {\logo{claude}}
+  {Agente}{Claude Opus 5.5\\consulta y redacta}
+\ficha{20.35}{11.6}{24.65}{15}{azul}
+  {\logo{claude}}
+  {Juez}{Claude Opus 5.5\\compara con las fuentes}
+\draw[flecha] (16.5,13.85) -- node[rotulo, above] {respuesta y evidencia} (20.3,13.85);
+\draw[flecha, dashed] (20.3,12.75) -- node[rotulo, below] {si hay algo grave,\\una corrección} (16.5,12.75);
+\draw[doble] (9.7,13.3) -- (11.9,13.3);
+
+% Herramientas
+\zona{0}{5.9}{25}{10}{naranja}{Herramientas}
+\ficha{0.35}{6.25}{6.15}{9.1}{naranja}
+  {\logo{pandas}}
+  {contar\_partes · listar\_partes}{recuentos y listados exactos}
+\ficha{6.6}{6.25}{12}{9.1}{naranja}
+  {\logo{python}}
+  {calcular}{cuentas con la fórmula del pasaje}
+\ficha{12.45}{6.25}{18.35}{9.1}{naranja}
+  {\logo{pinecone}}
+  {buscar\_procedimientos}{cómo actuar, con documento y página}
+\ficha{18.8}{6.25}{24.65}{9.1}{naranja}
+  {\logo{pinecone}}
+  {buscar\_descripciones}{partes parecidos y filtros exactos}
+\draw[doble] (14.2,11.55) -- node[rotulo, right, pos=0.44] {consultas y resultados} (14.2,10.05);
+\draw[doble, dashed] (22.5,11.55) -- node[rotulo, left, pos=0.44] {relee y recuenta} (22.5,10.05);
+
+% Datos e indexación
+\zona{0}{-1.4}{25}{4.7}{verde}{Datos e indexación}
+\ficha{0.35}{1.5}{7.6}{3.85}{verde}
+  {\logo{pandas}\enspace\logo{claude}}
+  {Partes de accidentes, 2024}{limpieza; Claude completa 68 tipos de colisión}
+\ficha{0.35}{-1.05}{7.6}{1.2}{verde}
+  {\logo{python}\enspace\logo[0.5]{langchain}}
+  {Procedimientos médicos}{6 PDF de la Comunidad de Madrid, en trozos}
+\ficha{9.9}{-0.2}{15.3}{3}{verde}
+  {\logo{huggingface}\enspace\logo{qwen}}
+  {Embeddings locales}{Hugging Face\\Qwen3-Embedding-0.6B}
+\ficha{17.6}{-0.2}{24.65}{3}{verde}
+  {\logo[0.75]{pinecone}}
+  {Índice vectorial}{Pinecone: 1962 partes y\\3617 trozos de procedimientos}
+\draw[flecha] (7.65,2.5) -- (9.85,1.9);
+\draw[flecha] (7.65,0.1) -- (9.85,0.8);
+\draw[flecha] (15.35,1.4) -- node[rotulo, above] {vectores} (17.55,1.4);
+\draw[flecha] (5.3,3.9) -- node[rotulo, right, pos=0.6] {CSV limpio} (5.3,6.2);
+\draw[doble] (21.1,3.05) -- node[rotulo, left, pos=0.36] {búsqueda por parecido, con la\\consulta codificada por el mismo modelo} (21.1,6.2);
+\draw[flecha] (21.1,5.3) -| (15.4,6.2);
+
+\end{tikzpicture}
+\end{document}

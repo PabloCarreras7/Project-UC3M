@@ -1,4 +1,5 @@
 import json
+import logging
 import uuid
 
 from fastapi import FastAPI
@@ -7,6 +8,8 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
 from agent import stream_turn
+
+logger = logging.getLogger(__name__)
 
 app = FastAPI(title="Accidentes RAG")
 app.add_middleware(
@@ -37,8 +40,13 @@ async def chat(body: ChatIn) -> StreamingResponse:
 
     async def events():
         yield _sse({"type": "thread", "thread_id": thread_id})
-        async for event in stream_turn(body.pregunta, thread_id):
-            yield _sse(event)
+        # La respuesta ya ha empezado con un 200: un fallo a mitad se cuenta como un evento más.
+        try:
+            async for event in stream_turn(body.pregunta, thread_id):
+                yield _sse(event)
+        except Exception as error:
+            logger.exception("Fallo al responder")
+            yield _sse({"type": "error", "text": f"El agente ha fallado ({type(error).__name__})."})
         yield _sse({"type": "done"})
 
     return StreamingResponse(

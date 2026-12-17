@@ -20,6 +20,28 @@ type Paso = {
   url: string
 }
 
+type Stats = {
+  columns: string[]
+  rows: string[][]
+}
+
+type Calculo = {
+  id: string
+  concepto: string
+  expresion: string
+  variables: Record<string, number>
+  texto: string
+  sin_origen: string[]
+  cita: Omit<Paso, "paso"> | null
+}
+
+type Juicio = {
+  estado: "aprobada" | "con_problemas" | "sin_revisar"
+  resumen: string
+  problemas: { gravedad: "grave" | "leve"; explicacion: string }[]
+  correcciones: number
+}
+
 type Step = {
   id: string
   kind: "thinking" | "tool"
@@ -29,7 +51,11 @@ type Step = {
 
 const TOOL_LABELS: Record<string, string> = {
   buscar_descripciones: "Buscando partes de accidentes",
+  contar_partes: "Contando partes",
+  listar_partes: "Listando partes",
   buscar_procedimientos: "Consultando procedimientos médicos",
+  calcular: "Calculando",
+  juez: "Comprobando la respuesta con las fuentes",
 }
 
 type Message = {
@@ -38,6 +64,9 @@ type Message = {
   steps: Step[]
   incidents: Incident[]
   actuacion: Paso[]
+  stats: Stats | null
+  calculos: Calculo[]
+  juicio: Juicio | null
   note: string
   pending: boolean
 }
@@ -55,6 +84,9 @@ const emptyAssistant = (): Message => ({
   steps: [],
   incidents: [],
   actuacion: [],
+  stats: null,
+  calculos: [],
+  juicio: null,
   note: "",
   pending: true,
 })
@@ -136,6 +168,110 @@ const ProcessTrail = ({ steps }: { steps: Step[] }) => {
   )
 }
 
+const numero = (value: number) => value.toLocaleString("es-ES", { maximumFractionDigits: 4 })
+
+const StatsTable = ({ stats }: { stats: Stats }) => (
+  <div className="mb-3 overflow-x-auto rounded-2xl border border-zinc-200 bg-white shadow-sm">
+    <table className="w-full border-collapse text-left text-sm">
+      <thead className="bg-zinc-50 text-xs uppercase tracking-wide text-zinc-500">
+        <tr>
+          {stats.columns.map((column, index) => (
+            <th key={index} className={`px-4 py-3 font-medium ${index > 0 ? "text-right" : ""}`}>
+              {column}
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {stats.rows.map((row, rowIndex) => (
+          <tr key={rowIndex} className="border-t border-zinc-100">
+            {row.map((cell, index) => (
+              <td
+                key={index}
+                className={
+                  index > 0
+                    ? "px-4 py-2.5 text-right tabular-nums text-zinc-700"
+                    : "px-4 py-2.5 font-medium text-zinc-900"
+                }
+              >
+                {cell}
+              </td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+)
+
+const Calculos = ({ calculos }: { calculos: Calculo[] }) => (
+  <div className="mt-3 rounded-2xl border border-zinc-200 bg-white px-4 py-4 shadow-sm">
+    <p className="mb-3 text-xs font-medium uppercase tracking-wide text-zinc-500">Cálculos</p>
+    <ul className="space-y-3 text-sm leading-6 text-zinc-800">
+      {calculos.map((calculo) => (
+        <li key={calculo.id}>
+          <div className="flex items-baseline justify-between gap-4">
+            <span>{calculo.concepto}</span>
+            <span className="whitespace-nowrap font-medium tabular-nums">{calculo.texto}</span>
+          </div>
+          <p className="text-xs leading-5 text-zinc-500">
+            <code>{calculo.expresion}</code>
+            {Object.entries(calculo.variables).map(
+              ([name, value]) => ` · ${name} = ${numero(value)}`,
+            )}
+          </p>
+          {calculo.sin_origen.length > 0 && (
+            <p className="text-xs leading-5 text-amber-700">
+              Dato supuesto, no consta en la pregunta ni en las fuentes: {calculo.sin_origen.join(", ")}
+            </p>
+          )}
+          {calculo.cita && (
+            <a
+              href={calculo.cita.url}
+              target="_blank"
+              rel="noreferrer"
+              className="block text-xs leading-5 text-zinc-500 underline decoration-zinc-300 underline-offset-2 hover:text-zinc-800"
+            >
+              Fórmula: {calculo.cita.fuente}
+              {calculo.cita.anio ? ` (${calculo.cita.anio})` : ""} · pág. {calculo.cita.pagina}
+            </a>
+          )}
+        </li>
+      ))}
+    </ul>
+  </div>
+)
+
+const JUICIO = {
+  aprobada: { text: "Comprobada con las fuentes", dot: "bg-emerald-500" },
+  con_problemas: { text: "La revisión ha encontrado problemas", dot: "bg-amber-500" },
+  sin_revisar: { text: "Sin revisar", dot: "bg-zinc-400" },
+}
+
+const Revision = ({ juicio }: { juicio: Juicio }) => {
+  const { text, dot } = JUICIO[juicio.estado]
+  return (
+    <details className="mt-3 text-xs leading-5 text-zinc-500" open={juicio.estado !== "aprobada"}>
+      <summary className="cursor-pointer select-none">
+        <span className={`mr-2 inline-block h-2 w-2 rounded-full ${dot}`} />
+        {text}
+        {juicio.correcciones > 0 ? " · corregida tras la revisión" : ""}
+      </summary>
+      <p className="mt-1 pl-4">{juicio.resumen}</p>
+      {juicio.problemas.length > 0 && (
+        <ul className="mt-1 list-disc space-y-1 pl-8">
+          {juicio.problemas.map((problema, index) => (
+            <li key={index}>
+              {problema.gravedad === "grave" ? "Grave: " : "Leve: "}
+              {problema.explicacion}
+            </li>
+          ))}
+        </ul>
+      )}
+    </details>
+  )
+}
+
 const Demo = () => {
   const [messages, setMessages] = useState<Message[]>([])
   const [threadId, setThreadId] = useState<string | null>(null)
@@ -162,6 +298,9 @@ const Demo = () => {
         steps: [],
         incidents: [],
         actuacion: [],
+        stats: null,
+        calculos: [],
+        juicio: null,
         note: "",
         pending: false,
       },
@@ -199,6 +338,9 @@ const Demo = () => {
             note?: string
             incidents?: Incident[]
             actuacion?: Paso[]
+            stats?: Stats | null
+            calculos?: Calculo[]
+            juicio?: Juicio
           }
           if (event.type === "thread" && event.thread_id) {
             setThreadId(event.thread_id)
@@ -256,6 +398,16 @@ const Demo = () => {
               note: event.note ?? "",
               incidents: event.incidents ?? [],
               actuacion: event.actuacion ?? [],
+              stats: event.stats ?? null,
+              calculos: event.calculos ?? [],
+              juicio: event.juicio ?? null,
+              pending: false,
+            }))
+          } else if (event.type === "error") {
+            patchAssistant((message) => ({
+              ...message,
+              steps: message.steps.map((step) => ({ ...step, active: false })),
+              note: event.text ?? "El agente ha fallado.",
               pending: false,
             }))
           }
@@ -314,6 +466,7 @@ const Demo = () => {
                       {message.note}
                     </p>
                   )}
+                  {message.stats && <StatsTable stats={message.stats} />}
                   {message.incidents.length > 0 && (
                     <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm">
                       <table className="w-full border-collapse text-left text-sm">
@@ -377,6 +530,8 @@ const Demo = () => {
                       </p>
                     </div>
                   )}
+                  {message.calculos.length > 0 && <Calculos calculos={message.calculos} />}
+                  {message.juicio && <Revision juicio={message.juicio} />}
                 </div>
               </div>
             ),

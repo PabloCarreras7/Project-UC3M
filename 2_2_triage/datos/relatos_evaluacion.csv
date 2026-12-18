@@ -1,0 +1,142 @@
+relato_id,relato,tipo_id_esperado,dificultad,respuesta_alertante,fuente
+R001,"Varón de unos 50 años sentado en el suelo de un supermercado, muy borracho, no se aguanta de pie",1,clara,,https://www.madrid.es/ficheros/SAMUR/data/409.htm
+R002,"Despedida de soltero, uno de ellos ha bebido muchísimo, vomita y casi no habla",1,clara,,https://www.madrid.es/ficheros/SAMUR/data/409.htm
+R003,"chaval de 17 años en un botellón, ha bebido mucho vodka, está mareado y vomitando",1,clara,,https://www.madrid.es/ficheros/SAMUR/data/409.htm
+R004,"Me han dado una paliza tres tíos en la calle, me duele todo",2,clara,,https://www.madrid.es/ficheros/SAMUR/data/122.htm
+R005,"Riña en un partido de fútbol aficionado, un jugador con golpes en la cabeza tras un puñetazo",2,clara,,https://www.madrid.es/ficheros/SAMUR/data/122.htm
+R006,"Agresión en el metro, a un hombre le han pegado patadas en el suelo",2,clara,,https://www.madrid.es/ficheros/SAMUR/data/122.htm
+R007,"Llevamos dos días sin ver a la vecina del cuarto, tiene 85 años, no abre y huele raro",3,clara,,https://www.madrid.es/ficheros/SAMUR/data/217_03.htm
+R008,Mi padre no contesta ni al móvil ni al timbre y tiene la llave puesta por dentro,3,clara,,https://www.madrid.es/ficheros/SAMUR/data/217_03.htm
+R009,Se escucha a un señor gemir dentro de su casa y la puerta está cerrada con llave,3,clara,,https://www.madrid.es/ficheros/SAMUR/data/217_03.htm
+R010,Hombre de 58 años con dolor fuerte en el centro del pecho desde hace 20 minutos y sudor frío,4,clara,,https://www.madrid.es/ficheros/SAMUR/data/125_03.htm
+R011,"Mujer que nota el corazón a mil por hora, está mareada y pálida",4,clara,,https://www.madrid.es/ficheros/SAMUR/data/125_03.htm
+R012,"Mi padre tiene una opresión en el pecho que le sube a la mandíbula, es hipertenso",4,clara,,https://www.madrid.es/ficheros/SAMUR/data/125_03.htm
+R013,"Se ha cortado el dedo cortando pan, no para de sangrar un poco pero lo tiene apretado",5,clara,,https://www.madrid.es/ficheros/SAMUR/data/606_01.htm
+R014,"Niña con una herida en la rodilla al caerse de la bici en el patio, sangra poco",5,clara,,https://www.madrid.es/ficheros/SAMUR/data/606_01.htm
+R015,Hombre con un corte en la frente tras golpearse con la puerta del armario,5,clara,,https://www.madrid.es/ficheros/SAMUR/data/606_01.htm
+R016,Después de tomar un antibiótico se le ha hinchado la cara y tiene ronchas por todo el cuerpo,6,clara,,https://www.madrid.es/ficheros/SAMUR/data/316.htm
+R017,"Le ha picado una abeja en el cuello, se le cierra la garganta",6,clara,,https://www.madrid.es/ficheros/SAMUR/data/316.htm
+R018,Niño que comió marisco y ahora tiene los labios hinchados y le pica todo,6,clara,,https://www.madrid.es/ficheros/SAMUR/data/316.htm
+R019,Señora en la parada del autobús que se ha caído y está convulsionando,7,clara,,https://www.madrid.es/ficheros/SAMUR/data/125_05.htm
+R020,"Mi hijo tiene epilepsia y no para de dar sacudidas, lleva así un rato",7,clara,,https://www.madrid.es/ficheros/SAMUR/data/125_05.htm
+R021,"Joven que ha tenido un ataque, se ha quedado rígido, con los ojos en blanco y temblores",7,clara,,https://www.madrid.es/ficheros/SAMUR/data/125_05.htm
+R022,"Mujer de 80 años que se ahoga, le cuesta muchísimo respirar y está sentada sin poder tumbarse",8,clara,,https://www.madrid.es/ficheros/SAMUR/data/408.htm
+R023,"Niño asmático con crisis, el ventolín no le hace nada, respira muy rápido",8,clara,,https://www.madrid.es/ficheros/SAMUR/data/408.htm
+R024,Hombre con EPOC con oxígeno en casa que hoy no puede respirar,8,clara,,https://www.madrid.es/ficheros/SAMUR/data/408.htm
+R025,Hay fuego en un contenedor junto a un portal y el humo entra en las casas,9,clara,,https://www.madrid.es/ficheros/SAMUR/data/217_03.htm
+R026,"Se está quemando una nave industrial, se ven llamas muy altas",9,clara,,https://www.madrid.es/ficheros/SAMUR/data/217_03.htm
+R027,"Arde una moto aparcada en la calle, junto a un bar con gente",9,clara,,https://www.madrid.es/ficheros/SAMUR/data/217_03.htm
+R028,Hay que trasladar a una paciente con trastorno bipolar con autorización judicial de ingreso,10,clara,,https://www.madrid.es/ficheros/SAMUR/data/413.htm
+R029,El psiquiatra del centro de salud mental pide traslado involuntario de un paciente,10,clara,,https://www.madrid.es/ficheros/SAMUR/data/413.htm
+R030,"Familia con el certificado médico para ingresar a su madre en psiquiatría, ella se niega",10,clara,,https://www.madrid.es/ficheros/SAMUR/data/413.htm
+R031,"Mi abuela se ha caído en el pasillo de casa y no puede levantarse, le duele la pierna",11,clara,,https://www.madrid.es/ficheros/SAMUR/data/209b.htm
+R032,Hombre que resbaló en el hielo y se ha hecho daño en el tobillo,11,clara,,https://www.madrid.es/ficheros/SAMUR/data/209b.htm
+R033,Señora de 80 años que tropezó con la alfombra y se golpeó el hombro,11,clara,,https://www.madrid.es/ficheros/SAMUR/data/209b.htm
+R034,"Accidente entre dos turismos en la Castellana, una persona herida leve",12,clara,,https://www.madrid.es/ficheros/SAMUR/data/125_08.htm
+R035,"Colisión frontal leve en una calle, el conductor tiene un golpe en la rodilla",12,clara,,https://www.madrid.es/ficheros/SAMUR/data/125_08.htm
+R036,"Un coche ha dado a otro por detrás en un semáforo, la pasajera se queja del cuello",12,clara,,https://www.madrid.es/ficheros/SAMUR/data/125_08.htm
+R037,"Un señor deambula por la calle diciendo cosas sin sentido, no sabemos si está enfermo",13,clara,,https://www.madrid.es/ficheros/SAMUR/data/122.htm
+R038,Aviso de un vigilante: hay una persona extraña en el parking que pide ayuda pero no dice por qué,13,clara,,https://www.madrid.es/ficheros/SAMUR/data/122.htm
+R039,Me encuentro rara y no sé explicar lo que me pasa,13,clara,,https://www.madrid.es/ficheros/SAMUR/data/122.htm
+R040,Desde el centro de salud piden traslado de un paciente con orden del médico al hospital,14,clara,,https://www.madrid.es/ficheros/SAMUR/data/122.htm
+R041,El doctor de la residencia ha ordenado que lleven a una residente a urgencias,14,clara,,https://www.madrid.es/ficheros/SAMUR/data/122.htm
+R042,Médico que solicita una ambulancia para trasladar a un paciente estable al hospital de referencia,14,clara,,https://www.madrid.es/ficheros/SAMUR/data/122.htm
+R043,"Mujer muy nerviosa tras una discusión familiar, dice que se ahoga pero habla perfectamente",15,clara,,https://www.madrid.es/ficheros/SAMUR/data/504.htm
+R044,"Chico con un ataque de pánico en un concierto, tiembla, llora y respira muy deprisa",15,clara,,https://www.madrid.es/ficheros/SAMUR/data/504.htm
+R045,"Hombre angustiado que dice que le va a dar algo, tiene hormigueo en las manos, sin otros síntomas",15,clara,,https://www.madrid.es/ficheros/SAMUR/data/504.htm
+R046,"Mujer que se ha escapado de casa porque su marido le ha pegado, tiene golpes en los brazos",16,clara,,https://www.madrid.es/ficheros/SAMUR/data/209c.htm
+R047,"Llama una mujer susurrando, su pareja la está amenazando y la ha golpeado",16,clara,,https://www.madrid.es/ficheros/SAMUR/data/209c.htm
+R048,Vecino que ve a un hombre empujando y pegando a su novia en el rellano,16,clara,,https://www.madrid.es/ficheros/SAMUR/data/209c.htm
+R049,"Choque entre un coche y una moto en Atocha, el motorista está en el suelo con el casco puesto",17,clara,,https://www.madrid.es/ficheros/SAMUR/data/125_08.htm
+R050,Repartidor en moto que ha derrapado y se ha golpeado contra un coche aparcado,17,clara,,https://www.madrid.es/ficheros/SAMUR/data/125_08.htm
+R051,"Accidente de moto en la M-40, el piloto está consciente pero no siente las piernas",17,clara,,https://www.madrid.es/ficheros/SAMUR/data/125_08.htm
+R052,"Un ladrón le ha echado gas pimienta a una chica, le arden los ojos y tose",18,clara,,https://www.madrid.es/ficheros/SAMUR/data/315_01.htm
+R053,"Pelea en una discoteca, alguien ha vaciado un spray y la gente tiene los ojos irritados",18,clara,,https://www.madrid.es/ficheros/SAMUR/data/315_01.htm
+R054,Vigilante que ha recibido spray de defensa en la cara durante un robo,18,clara,,https://www.madrid.es/ficheros/SAMUR/data/315_01.htm
+R055,"Joven que se ha metido cocaína y heroína, está adormilado y casi no respira",19,clara,,https://www.madrid.es/ficheros/SAMUR/data/409.htm
+R056,"Mi hermana se ha tomado sin querer muchas pastillas de su medicación, está muy dormida",19,clara,,https://www.madrid.es/ficheros/SAMUR/data/409.htm
+R057,"En una fiesta un chico ha tomado pastillas, tiene mucho calor y el corazón muy rápido",19,clara,,https://www.madrid.es/ficheros/SAMUR/data/409.htm
+R058,"Diabético insulinodependiente que está sudando, tembloroso y no dice cosas con sentido",20,clara,,https://www.madrid.es/ficheros/SAMUR/data/312_01.htm
+R059,"Mi madre es diabética, el aparato le marca 35 de azúcar y está muy confusa",20,clara,,https://www.madrid.es/ficheros/SAMUR/data/312_01.htm
+R060,"Chica diabética con vómitos, mucha sed y respiración rara desde ayer",20,clara,,https://www.madrid.es/ficheros/SAMUR/data/312_01.htm
+R061,Ciclista que se ha caído bajando una cuesta y tiene raspones y dolor en el hombro,22,clara,,https://www.madrid.es/ficheros/SAMUR/data/125_08.htm
+R062,Niño que se ha caído del patinete en la plaza y tiene el brazo torcido,22,clara,,https://www.madrid.es/ficheros/SAMUR/data/125_08.htm
+R063,"Chico en monopatín que se ha dado en la cabeza sin casco, está consciente",22,clara,,https://www.madrid.es/ficheros/SAMUR/data/125_08.htm
+R064,"Señor que estaba hablando y de repente se ha caído, no respira y no responde",23,clara,,https://www.madrid.es/ficheros/SAMUR/data/125_01.htm
+R065,"Mi mujer no reacciona, no le noto la respiración, está muy morada",23,clara,,https://www.madrid.es/ficheros/SAMUR/data/125_01.htm
+R066,"Corredor que se ha desplomado en el parque y no respira, alguien le hace el masaje",23,clara,,https://www.madrid.es/ficheros/SAMUR/data/125_01.htm
+R067,Una moto ha atropellado a un peatón en un paso de cebra,24,clara,,https://www.madrid.es/ficheros/SAMUR/data/125_08.htm
+R068,Señora mayor arrollada por un coche al cruzar la calle,24,clara,,https://www.madrid.es/ficheros/SAMUR/data/125_08.htm
+R069,"Un camión ha pillado a un chico que iba andando, está tirado en la calzada",24,clara,,https://www.madrid.es/ficheros/SAMUR/data/125_08.htm
+R070,"Una joven dice que la han violado en un descampado, está muy afectada",25,clara,,https://www.madrid.es/ficheros/SAMUR/data/211.htm
+R071,Mujer que ha sido agredida sexualmente por un desconocido en un portal,25,clara,,https://www.madrid.es/ficheros/SAMUR/data/211.htm
+R072,Chica que cuenta que la drogaron en un bar y abusaron de ella,25,clara,,https://www.madrid.es/ficheros/SAMUR/data/211.htm
+R073,"Hombre apuñalado en la espalda durante un robo, sangra mucho",26,clara,,https://www.madrid.es/ficheros/SAMUR/data/125_06.htm
+R074,Chaval con una puñalada en la pierna tras una pelea de bandas,26,clara,,https://www.madrid.es/ficheros/SAMUR/data/125_06.htm
+R075,Mujer con un corte profundo en el cuello hecho con un cuchillo,26,clara,,https://www.madrid.es/ficheros/SAMUR/data/125_06.htm
+R076,Embarazada de 38 semanas que ha roto aguas y tiene contracciones muy seguidas,28,clara,,https://www.madrid.es/ficheros/SAMUR/data/125_07.htm
+R077,Mujer embarazada de 30 semanas que sangra mucho por abajo,28,clara,,https://www.madrid.es/ficheros/SAMUR/data/125_07.htm
+R078,"Está dando a luz en el coche, ya se ve la cabeza del bebé",28,clara,,https://www.madrid.es/ficheros/SAMUR/data/125_07.htm
+R079,"Hombre encontrado tirado en el parque, respira pero no despierta aunque le muevan",30,clara,,https://www.madrid.es/ficheros/SAMUR/data/124.htm
+R080,"Mi tío se ha quedado inconsciente en el sofá, respira pero no contesta",30,clara,,https://www.madrid.es/ficheros/SAMUR/data/124.htm
+R081,Chica desmayada en la cola del cine que no recupera la consciencia,30,clara,,https://www.madrid.es/ficheros/SAMUR/data/124.htm
+R082,Señor de 75 años que de repente no puede mover el brazo y la pierna izquierda,31,clara,,https://www.madrid.es/ficheros/SAMUR/data/125_04.htm
+R083,Mi madre tiene la cara torcida y no le salen las palabras,31,clara,,https://www.madrid.es/ficheros/SAMUR/data/125_04.htm
+R084,"Mujer con un dolor de cabeza súbito brutal y vómitos, nunca le había pasado",31,clara,,https://www.madrid.es/ficheros/SAMUR/data/125_04.htm
+R085,Un niño de 6 años lleva solo en casa todo el día y tiene golpes en la cara,32,clara,,https://www.madrid.es/ficheros/SAMUR/data/209.htm
+R086,"Mujer mayor encamada con llagas, su hijo no la atiende y no come",32,clara,,https://www.madrid.es/ficheros/SAMUR/data/209.htm
+R087,Se oye a un padre pegar a su hijo pequeño todos los días y hoy el niño grita mucho,32,clara,,https://www.madrid.es/ficheros/SAMUR/data/209.htm
+R088,Un hombre se ha caído desde un tercer piso al limpiar las ventanas,33,clara,,https://www.madrid.es/ficheros/SAMUR/data/304_01.htm
+R089,"Albañil que ha caído del tejado de una nave, unos 6 metros",33,clara,,https://www.madrid.es/ficheros/SAMUR/data/304_01.htm
+R090,Niño que se ha caído desde un balcón de un primer piso,33,clara,,https://www.madrid.es/ficheros/SAMUR/data/304_01.htm
+R091,"Señora con dolor de garganta y fiebre desde hace dos días, está bien",34,clara,,https://www.madrid.es/ficheros/SAMUR/data/122.htm
+R092,Hombre con molestias al orinar y algo de fiebre,34,clara,,https://www.madrid.es/ficheros/SAMUR/data/122.htm
+R093,"Chica con dolor de regla fuerte de siempre, sin sangrado anormal ni mareo",34,clara,,https://www.madrid.es/ficheros/SAMUR/data/122.htm
+R094,Mujer que ha dejado una nota de despedida y se ha tomado todos sus ansiolíticos,35,clara,,https://www.madrid.es/ficheros/SAMUR/data/505.htm
+R095,Chico subido a la barandilla del viaducto que dice que se va a tirar,35,clara,,https://www.madrid.es/ficheros/SAMUR/data/505.htm
+R096,Hombre que se ha cortado las muñecas en la bañera,35,clara,,https://www.madrid.es/ficheros/SAMUR/data/505.htm
+R097,"Choque entre un autobús y un tren de cercanías, hay decenas de heridos",36,clara,,https://www.madrid.es/ficheros/SAMUR/data/207.htm
+R098,Derrumbe de un edificio en obras con varios obreros heridos,36,clara,,https://www.madrid.es/ficheros/SAMUR/data/207.htm
+R099,"Explosión en un restaurante, muchas personas con heridas y quemaduras",36,clara,,https://www.madrid.es/ficheros/SAMUR/data/207.htm
+R100,Persona atrapada entre los hierros del coche tras salirse de la carretera,37,clara,,https://www.madrid.es/ficheros/SAMUR/data/304_07.htm
+R101,Operario con el brazo atrapado en una prensa,37,clara,,https://www.madrid.es/ficheros/SAMUR/data/304_07.htm
+R102,Ha cedido un forjado y hay un hombre atrapado bajo los escombros,37,clara,,https://www.madrid.es/ficheros/SAMUR/data/304_07.htm
+R103,"Fuga de cloro en una piscina municipal, varios bañistas tosen y les pican los ojos",38,clara,,https://www.madrid.es/ficheros/SAMUR/data/208.htm
+R104,"Camión cisterna volcado con un líquido tóxico, el conductor está mareado",38,clara,,https://www.madrid.es/ficheros/SAMUR/data/208.htm
+R105,Varias personas con dolor de cabeza en un garaje lleno de humo de un generador,38,clara,,https://www.madrid.es/ficheros/SAMUR/data/208.htm
+R106,Niño de 3 años sacado de la piscina después de estar un rato bajo el agua,39,clara,,https://www.madrid.es/ficheros/SAMUR/data/313_05.htm
+R107,"Hombre rescatado del pantano, estaba flotando boca abajo",39,clara,,https://www.madrid.es/ficheros/SAMUR/data/313_05.htm
+R108,"Chica que se ha ahogado en la playa artificial, la han sacado y tose agua",39,clara,,https://www.madrid.es/ficheros/SAMUR/data/313_05.htm
+R109,Mujer con quemaduras en las piernas tras derramarse aceite hirviendo,40,clara,,https://www.madrid.es/ficheros/SAMUR/data/313_01.htm
+R110,Hombre con quemaduras graves en los brazos tras explotar una estufa,40,clara,,https://www.madrid.es/ficheros/SAMUR/data/313_01.htm
+R111,Bebé que se ha quemado la mano con la plancha,40,clara,,https://www.madrid.es/ficheros/SAMUR/data/313_01.htm
+R112,Trabajador que ha recibido una descarga al tocar un cable pelado y está aturdido,41,clara,,https://www.madrid.es/ficheros/SAMUR/data/313_04.htm
+R113,Chico que se ha subido a un tren y ha tocado la catenaria,41,clara,,https://www.madrid.es/ficheros/SAMUR/data/313_04.htm
+R114,"Mujer que ha recibido un calambre fuerte con la lavadora, tiene quemadura en la mano",41,clara,,https://www.madrid.es/ficheros/SAMUR/data/313_04.htm
+R115,Enfermera pinchada con una aguja de un paciente con VIH,42,clara,,https://www.madrid.es/ficheros/SAMUR/data/208.htm
+R116,Han encontrado un paquete con polvo sospechoso en correos y varios empleados lo tocaron,42,clara,,https://www.madrid.es/ficheros/SAMUR/data/208.htm
+R117,Sospecha de enfermedad infecciosa grave en un viajero con fiebre hemorrágica,42,clara,,https://www.madrid.es/ficheros/SAMUR/data/208.htm
+R118,"Hombre tirado en el suelo de la calle, no sabemos qué le pasa",23,ambigua,"No respira y está morado, no responde a nada",https://www.madrid.es/ficheros/SAMUR/data/125_01.htm
+R119,"Hombre tirado en el suelo del portal, no sabemos qué le ha pasado",1,ambigua,"Responde balbuceando, huele mucho a alcohol y dice que ha estado bebiendo",https://www.madrid.es/ficheros/SAMUR/data/409.htm
+R120,Mujer que se encuentra muy mal y se ha mareado,4,ambigua,Tiene un dolor opresivo en el pecho que le va al brazo izquierdo,https://www.madrid.es/ficheros/SAMUR/data/125_03.htm
+R121,Mujer que se encuentra muy mal y está mareada,20,ambigua,"Es diabética, se ha puesto la insulina y no ha comido nada",https://www.madrid.es/ficheros/SAMUR/data/312_01.htm
+R122,Un chico se ha caído y no se mueve,33,ambigua,Se ha caído desde el balcón del segundo piso,https://www.madrid.es/ficheros/SAMUR/data/304_01.htm
+R123,Un chico se ha caído en la calle y está en el suelo,22,ambigua,Iba en patinete eléctrico y se ha caído al pasar un bordillo,https://www.madrid.es/ficheros/SAMUR/data/125_08.htm
+R124,"Mi madre está rara, no habla bien",31,ambigua,De repente tiene la boca torcida y no mueve el brazo derecho,https://www.madrid.es/ficheros/SAMUR/data/125_04.htm
+R125,"Hay un hombre herido en la calle, sangra",26,ambigua,Le han dado una puñalada en el costado,https://www.madrid.es/ficheros/SAMUR/data/125_06.htm
+R126,Hay un herido en el suelo tras un golpe,24,ambigua,Le ha atropellado un coche al cruzar,https://www.madrid.es/ficheros/SAMUR/data/125_08.htm
+R127,Mi hijo no respira bien,6,ambigua,"Ha comido cacahuetes, es alérgico y se le está hinchando la cara",https://www.madrid.es/ficheros/SAMUR/data/316.htm
+R128,Mi hija ha tomado algo y está muy dormida,19,ambigua,"Se ha tomado muchas pastillas de su madre, no sabemos cuántas",https://www.madrid.es/ficheros/SAMUR/data/409.htm
+R129,Una señora está muy agitada y respira muy deprisa,15,ambigua,"Ha discutido con su familia, le hormiguean las manos y no tiene otros síntomas",https://www.madrid.es/ficheros/SAMUR/data/504.htm
+R130,Ha habido un accidente de tráfico,17,ambigua,"Un coche ha chocado con una moto, el motorista está en el suelo",https://www.madrid.es/ficheros/SAMUR/data/125_08.htm
+R131,Ha habido un accidente con varios coches,36,ambigua,"Son cinco coches y un autobús, hay muchos heridos y algunos atrapados",https://www.madrid.es/ficheros/SAMUR/data/207.htm
+R132,Hay un hombre en el agua del estanque,39,ambigua,"Lo han sacado, no respira bien y está muy frío",https://www.madrid.es/ficheros/SAMUR/data/313_05.htm
+R133,Mujer embarazada que se encuentra mal,28,ambigua,"Está de 37 semanas, ha roto aguas y tiene contracciones cada 2 minutos",https://www.madrid.es/ficheros/SAMUR/data/125_07.htm
+R134,Quiero pedir cita con mi médico de cabecera para la semana que viene,,fuera_catalogo,,
+R135,Se ha escapado mi perro y no lo encuentro,,fuera_catalogo,,
+R136,Hay un coche mal aparcado que me tapa la salida del garaje,,fuera_catalogo,,
+R137,Llamo para saber a qué hora cierra la farmacia de guardia,,fuera_catalogo,,
+R138,Mis vecinos tienen la música muy alta a las tres de la mañana,,fuera_catalogo,,
+R139,"Se ha caído una rama en la acera, no hay nadie herido",,fuera_catalogo,,
+R140,"Me han robado la cartera en el metro, no estoy herido",,fuera_catalogo,,
+R141,Quería información sobre cómo hacer un curso de primeros auxilios,,fuera_catalogo,,

@@ -109,6 +109,7 @@ El diagrama se dibuja en LaTeX: `2_1_rag/figuras/arquitectura.tex` indica cómo 
 7. **Cálculos.** `calcular` hace las cuentas fuera del modelo y exige que las constantes de una fórmula estén en el pasaje citado.
 8. **Juez.** Un agente independiente revisa la respuesta y, si encuentra algo grave, la devuelve para corregirla una vez.
 9. **Aplicación.** Una API en streaming y un frontend que muestran el razonamiento, las búsquedas en curso, las tablas, los pasos y las cuentas con su fuente, y el resultado de la revisión.
+10. **Artefactos.** Cada cita enseña el recorte del PDF con la frase resaltada, los datos salen en un gráfico y los accidentes, en un mapa de Madrid.
 
 ### Cómo funciona una pregunta
 
@@ -118,7 +119,8 @@ El diagrama se dibuja en LaTeX: `2_1_rag/figuras/arquitectura.tex` indica cómo 
 4. El agente escribe un JSON con una nota, una tabla de cifras, los incidentes, los pasos y los cálculos. De cada incidente, paso y cálculo pone solo el identificador y el texto.
 5. El servidor completa el resto: fecha y distrito del parte, documento, página y enlace del pasaje, y resultado de la cuenta. Lo que no salió de una herramienta en esa conversación se descarta y la nota lo dice.
 6. El juez compara la respuesta con lo que devolvieron las herramientas. Si encuentra un problema grave, el agente la corrige una vez y el juez la revisa de nuevo. Los elementos que sigan mal se retiran.
-7. El frontend pinta la respuesta con sus enlaces y, al final, el resultado de la revisión.
+7. El servidor crea los artefactos (gráfico, mapa y fragmentos de los PDF) con lo que ha pasado la revisión, y el proceso muestra «Creando artefacto: …».
+8. El frontend pinta la respuesta con los artefactos y, al final, el resultado de la revisión.
 
 Una pregunta que solo pide partes («¿Qué accidentes hubo en Tetuán en marzo?») no consulta los procedimientos, y una ajena a las dos fuentes («¿Cómo se cambia una rueda?») no hace ninguna búsqueda.
 
@@ -202,15 +204,35 @@ Al retomar una conversación, LangGraph puede devolver los resultados de búsque
 
 El agente consulta los procedimientos solo cuando la pregunta pide cómo actuar o describe un accidente. Si parte de unos partes, los recupera primero y describe la situación con vocabulario clínico, porque las descripciones de los partes («SEÑALIZAR ACCIDENTE POR ALCANCE…») no se parecen al texto de un manual.
 
+La API devuelve el resumen del razonamiento en inglés aunque el prompt pida español. Claude Haiku 5.5 lo traduce antes de enseñarlo (`TRADUCTOR_MODELO` lo cambia); si falla, se ve el original. El historial conserva el texto sin traducir.
+
 `respuesta.py` reúne lo que han devuelto las herramientas y normaliza el JSON del agente. Así una cita, un parte o una cuenta inventados no llegan a la pantalla.
 
-`api.py` publica ese turno en `POST /chat` con FastAPI, en streaming. Un fallo a mitad de la respuesta llega como un evento `error`. El frontend de `2_1_rag/frontend` muestra la cadena de pensamiento, qué herramienta se está consultando y la respuesta.
+`api.py` publica ese turno en `POST /chat` con FastAPI, en streaming. También sirve los partes situados (`GET /partes`) y las páginas de los procedimientos como imagen (`GET /documentos/{id}/paginas/{n}`). Un fallo a mitad de la respuesta llega como un evento `error`. El frontend de `2_1_rag/frontend` muestra la cadena de pensamiento, qué herramienta se está consultando y la respuesta.
 
 Los pasos reproducen lo que dicen los documentos, algunos antiguos (el manual del SUMMA es de 2015 y el Código Infarto de 2013) y casi todos escritos para personal sanitario: por eso cada paso muestra el año y el destinatario. No sustituyen a un profesional.
 
+### Artefactos
+
+`artefactos.py` los construye sin ningún modelo, después del juez. El agente solo dice qué columnas dibujar, qué filtros lleva el mapa y qué frase del pasaje apoya cada paso. Si uno falla, la respuesta se entrega sin él.
+
+**Fragmentos de los PDF.** El agente copia la frase del pasaje en que se apoya el paso. `visor.py` comprueba que está en el pasaje recuperado, la busca en la página con PDFium y devuelve las cajas que hay que resaltar. Si la frase no es literal, señala la más parecida del pasaje y el recorte avisa con «lugar aproximado». Al pulsar el recorte se abre la página entera, con las demás páginas a mano. En una muestra de 385 frases de los seis documentos, las localizó todas. Sin los PDF descargados queda solo el enlace.
+
+**Gráfico.** Usa los componentes de shadcn/ui (Recharts) y las cifras de la tabla que ya revisó el juez: barras, líneas o sectores, siempre con un solo eje y con la tabla a un clic.
+
+**Mapa.** Los partes no traen coordenadas. `ubicaciones.py` lee el punto kilométrico de `localizacion` (`10NL40` es el km 10,40) y lo sitúa sobre el trazado de la vía, que está en `mapa/ejes.json`. Ese fichero lo genera `mapa/generar_ejes.py` a partir de OpenStreetMap, y el kilometraje se ajusta con los números de las salidas.
+
+- Se sitúan 1942 de los 1962 partes. Los otros 20 llevan códigos que no son un kilómetro de su vía (98, 99…); el mapa dice cuántos faltan.
+- La posición es orientativa. El desvío mediano frente a los números de salida es de 0,57 km en la M-30 y de 0,16 a 0,91 km en las demás. La A-5 se ajustó con una sola salida. Como comprobación aparte, los partes marcados `TÚNEL` caen en el tramo soterrado de la M-30.
+- 384 partes están en ramales o accesos: se colocan en el kilómetro de la M-30 del que salen y la ficha pone «posición aproximada».
+- **El distrito del parte no coincide con el lugar.** El km 8 de la M-30 aparece en todos los distritos, Alcobendas incluido, y hay unos 100 partes por distrito. El mapa no lo usa, y los recuentos por distrito hay que leerlos con esa reserva.
+- La foto de la ficha es de la M-30 en condiciones parecidas (túnel, noche, firme mojado, tráfico o día), no del lugar del accidente, y la propia ficha lo dice. Son cinco fotos de Flickr con licencia CC0, CC BY o CC BY-SA, con autor y enlace en `frontend/src/lugares.json`.
+
+El fondo del mapa se descarga de OpenFreeMap al abrirlo, así que hace falta conexión. Los datos son © OpenStreetMap (ODbL).
+
 ### Pruebas
 
-`tests/` comprueba sin claves ni red los recuentos, la calculadora, la normalización de la respuesta y la retirada de lo que el juez rechaza. Las tres evaluaciones de `evaluacion/` llaman a Pinecone y a Claude, y sus resultados cambian algo de una ejecución a otra.
+`tests/` comprueba sin claves ni red los recuentos, la calculadora, los artefactos, la normalización de la respuesta y la retirada de lo que el juez rechaza. Las tres evaluaciones de `evaluacion/` llaman a Pinecone y a Claude, y sus resultados cambian algo de una ejecución a otra.
 
 ```
 python -m pytest tests
@@ -225,7 +247,7 @@ python evaluacion/evaluar_agente.py
 | Búsqueda de procedimientos: pasajes pertinentes por consulta | 1,67 | 3,21 |
 | Consultas ajenas que devuelven algún pasaje | 0 de 12 | 0 de 12 |
 | Agente completo: preguntas correctas | 11 de 16 | 16 de 16 |
-| Agente completo: tiempo mediano por pregunta | 11 s | 16 s |
+| Agente completo: tiempo mediano por pregunta | 11 s | 18 s |
 | Juez: errores introducidos a propósito que detecta (15 casos, 2 veces) | no había | 30 de 30 |
 | Juez: respuestas correctas que rechaza (7 casos, 2 veces) | no había | 1 de 14 |
 
@@ -260,7 +282,7 @@ npm run dev
 
 La aplicación queda en `http://localhost:5173`; el frontend reenvía `/chat` a la API del puerto 8000.
 
-Claves: `ANTHROPIC_API_KEY` y `PINECONE_API_KEY`. Opcionales: `PINECONE_INDEX`, `PINECONE_CLOUD`, `PINECONE_REGION`, `PROCEDIMIENTOS_UMBRAL`, `JUEZ_MODELO` y `JUEZ_LIMITE_SEGUNDOS`.
+Claves: `ANTHROPIC_API_KEY` y `PINECONE_API_KEY`. Opcionales: `PINECONE_INDEX`, `PINECONE_CLOUD`, `PINECONE_REGION`, `PROCEDIMIENTOS_UMBRAL`, `JUEZ_MODELO`, `JUEZ_LIMITE_SEGUNDOS` y `TRADUCTOR_MODELO`.
 
 ## Caso 2.2 — Agente de clasificación de emergencias
 

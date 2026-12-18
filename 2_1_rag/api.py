@@ -2,12 +2,14 @@ import json
 import logging
 import uuid
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException, Query, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
+import visor
 from agent import stream_turn
+from artefactos import fichas
 
 logger = logging.getLogger(__name__)
 
@@ -32,6 +34,24 @@ def _sse(payload: dict) -> str:
 @app.get("/health")
 def health() -> dict[str, str]:
     return {"status": "ok"}
+
+
+@app.get("/partes")
+def partes() -> list[dict]:
+    """Todos los partes que se pueden situar en el mapa, con los datos de su tarjeta."""
+    return list(fichas().values())
+
+
+@app.get("/documentos/{doc_id}/paginas/{pagina}")
+def pagina_pdf(doc_id: str, pagina: int, ancho: int = Query(1200, ge=200, le=2000)) -> Response:
+    """Una página de un procedimiento, dibujada como imagen."""
+    if not 1 <= pagina <= visor.paginas(doc_id):
+        raise HTTPException(404, "Esa página no existe o el PDF no está descargado.")
+    return Response(
+        visor.imagen(doc_id, pagina, ancho),
+        media_type="image/png",
+        headers={"Cache-Control": "public, max-age=86400"},
+    )
 
 
 @app.post("/chat")

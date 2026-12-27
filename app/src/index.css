@@ -1,0 +1,202 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/manrope";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+    --font-heading: var(--font-sans);
+    --font-sans: 'Manrope Variable', ui-sans-serif, system-ui, sans-serif;
+    --color-sidebar-ring: var(--sidebar-ring);
+    --color-sidebar-border: var(--sidebar-border);
+    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    --color-sidebar-accent: var(--sidebar-accent);
+    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+    --color-sidebar-primary: var(--sidebar-primary);
+    --color-sidebar-foreground: var(--sidebar-foreground);
+    --color-sidebar: var(--sidebar);
+    --color-chart-5: var(--chart-5);
+    --color-chart-4: var(--chart-4);
+    --color-chart-3: var(--chart-3);
+    --color-chart-2: var(--chart-2);
+    --color-chart-1: var(--chart-1);
+    --color-ring: var(--ring);
+    --color-seleccion: var(--seleccion);
+    --color-input: var(--input);
+    --color-border: var(--border);
+    --color-destructive: var(--destructive);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-accent: var(--accent);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-muted: var(--muted);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-secondary: var(--secondary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-primary: var(--primary);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-popover: var(--popover);
+    --color-card-foreground: var(--card-foreground);
+    --color-card: var(--card);
+    --color-foreground: var(--foreground);
+    --color-background: var(--background);
+    --radius-sm: calc(var(--radius) * 0.6);
+    --radius-md: calc(var(--radius) * 0.8);
+    --radius-lg: var(--radius);
+    --radius-xl: calc(var(--radius) * 1.4);
+    --radius-2xl: calc(var(--radius) * 1.8);
+    --radius-3xl: calc(var(--radius) * 2.2);
+    --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+    /* Fondo liso, algo más oscuro que las tarjetas para que se note el canto del vidrio. */
+    --background: #eceff4;
+    --foreground: #101623;
+    --card: #ffffff;
+    --card-foreground: #101623;
+    --popover: #ffffff;
+    --popover-foreground: #101623;
+    --primary: #101623;
+    --primary-foreground: #fafbfc;
+    --secondary: #e9ecf1;
+    --secondary-foreground: #101623;
+    --muted: #e9ecf1;
+    --muted-foreground: #586276;
+    --accent: #e9ecf1;
+    --accent-foreground: #101623;
+    --destructive: oklch(0.577 0.245 27.325);
+    --border: rgb(16 22 35 / 9%);
+    --input: rgb(16 22 35 / 12%);
+    --ring: #98a2b3;
+    /* Sale rápido y frena suave: la usa la barra lateral al plegarse. */
+    --curva-barra: cubic-bezier(0.3, 0.7, 0.1, 1);
+    /* Sección, archivo o cifra elegidos: un gris más oscuro que el del fondo. */
+    --seleccion: #cdd3dc;
+    /* Orden fijo, comprobado para daltonismo entre series vecinas. */
+    --chart-1: #257de0;
+    --chart-2: #f47230;
+    --chart-3: #00b894;
+    --chart-4: #f2a600;
+    --chart-5: #ee7fac;
+    --chart-6: #008a17;
+    --chart-suave: #b6d5f8;
+    --grave: #dc3c3d;
+    --radius: 0.75rem;
+    --sidebar: transparent;
+    --sidebar-foreground: #101623;
+    --sidebar-primary: #101623;
+    --sidebar-primary-foreground: #fafbfc;
+    --sidebar-accent: rgb(24 40 70 / 9%);
+    --sidebar-accent-foreground: #101623;
+    --sidebar-border: rgb(16 22 35 / 9%);
+    --sidebar-ring: #98a2b3;
+}
+
+.dark {
+    --background: oklch(0.145 0 0);
+    --foreground: oklch(0.985 0 0);
+    --card: oklch(0.205 0 0);
+    --card-foreground: oklch(0.985 0 0);
+    --popover: oklch(0.205 0 0);
+    --popover-foreground: oklch(0.985 0 0);
+    --primary: oklch(0.922 0 0);
+    --primary-foreground: oklch(0.205 0 0);
+    --secondary: oklch(0.269 0 0);
+    --secondary-foreground: oklch(0.985 0 0);
+    --muted: oklch(0.269 0 0);
+    --muted-foreground: oklch(0.708 0 0);
+    --accent: oklch(0.269 0 0);
+    --accent-foreground: oklch(0.985 0 0);
+    --destructive: oklch(0.704 0.191 22.216);
+    --border: oklch(1 0 0 / 10%);
+    --input: oklch(1 0 0 / 15%);
+    --ring: oklch(0.556 0 0);
+    --chart-1: oklch(0.87 0 0);
+    --chart-2: oklch(0.556 0 0);
+    --chart-3: oklch(0.439 0 0);
+    --chart-4: oklch(0.371 0 0);
+    --chart-5: oklch(0.269 0 0);
+    --sidebar: oklch(0.205 0 0);
+    --sidebar-foreground: oklch(0.985 0 0);
+    --sidebar-primary: oklch(0.488 0.243 264.376);
+    --sidebar-primary-foreground: oklch(0.985 0 0);
+    --sidebar-accent: oklch(0.269 0 0);
+    --sidebar-accent-foreground: oklch(0.985 0 0);
+    --sidebar-border: oklch(1 0 0 / 10%);
+    --sidebar-ring: oklch(0.556 0 0);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+  }
+  body {
+    @apply text-foreground antialiased;
+    background: var(--background);
+  }
+}
+
+/* Trazo de los iconos, algo más fino que el de serie; el de la sección abierta, más marcado. */
+.tabler-icon {
+  stroke-width: 1.75;
+}
+[data-active="true"] > .tabler-icon {
+  stroke-width: 2.25;
+}
+
+/*
+ * Vidrio sobre fondo liso. El canto son anillos concéntricos hechos con sombras, que siguen el radio de la
+ * esquina: línea exterior, filo blanco y una franja fina más oscura abajo. Debajo, sombra de apoyo y de altura.
+ */
+@utility vidrio {
+  --canto:
+    0 0 0 1px rgb(24 40 70 / 8%), inset 0 0 0 1px rgb(255 255 255 / 95%), inset 0 0 0 2px rgb(70 96 138 / 4%),
+    inset 0 2px 3px rgb(255 255 255 / 90%), inset 0 -4px 7px -2px rgb(70 96 138 / 11%);
+  position: relative;
+  border: 0;
+  background: linear-gradient(160deg, rgb(255 255 255 / 92%), rgb(255 255 255 / 72%) 55%, rgb(255 255 255 / 82%));
+  box-shadow: var(--canto), 0 1px 2px rgb(24 40 70 / 6%), 0 12px 24px -14px rgb(24 40 70 / 22%);
+}
+
+/* Tarjeta que se puede pulsar: se levanta al pasar y vuelve al pulsar. */
+@utility vidrio-vivo {
+  transition:
+    translate 220ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  &:hover {
+    translate: 0 -2px;
+    box-shadow: var(--canto), 0 2px 4px rgb(24 40 70 / 7%), 0 20px 30px -16px rgb(24 40 70 / 32%);
+  }
+  &:active {
+    translate: 0 0;
+    transition-duration: 80ms;
+  }
+  &:focus-visible {
+    box-shadow: var(--canto), 0 0 0 3px var(--ring);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    translate: none !important;
+  }
+}
+
+/* El mismo vidrio en piezas pequeñas: botones y selectores. */
+@utility vidrio-fino {
+  position: relative;
+  border: 0;
+  background: linear-gradient(180deg, #fff, #f7f8fa);
+  box-shadow: 0 0 0 1px rgb(24 40 70 / 9%), inset 0 0 0 1px #fff, 0 1px 2px rgb(24 40 70 / 7%);
+  transition: box-shadow 160ms ease, color 160ms ease;
+  &:hover:not(:disabled) {
+    background: #fff;
+    box-shadow: 0 0 0 1px rgb(24 40 70 / 18%), inset 0 0 0 1px #fff, 0 4px 10px -4px rgb(24 40 70 / 24%);
+  }
+  &:active:not(:disabled),
+  &[data-slot="select-trigger"][data-state="open"] {
+    background: #f1f3f6;
+    box-shadow: 0 0 0 1px rgb(24 40 70 / 18%), inset 0 1px 2px rgb(24 40 70 / 8%);
+  }
+}

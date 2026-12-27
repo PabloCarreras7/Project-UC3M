@@ -1,0 +1,1528 @@
+{
+ "volumen": {
+  "titulo": "Volumen de intervenciones",
+  "fuente": "1_1_volume/4.Training_Validation-comparation.ipynb y datasets_modelos/",
+  "modelo": "Voting: 35 % Random Forest + 65 % HistGradientBoosting",
+  "unidad": "distrito × mes × franja horaria",
+  "muestra": {
+   "filas": 1008,
+   "train": 806,
+   "test": 202,
+   "variables": 86
+  },
+  "metricas": {
+   "mae": 14.01,
+   "rmse": 18.76,
+   "wape": 9.79,
+   "r2": 0.9638,
+   "sesgo": -0.31
+  },
+  "validacion": [
+   {
+    "modelo": "Regresión lineal",
+    "rmse": 31.92,
+    "mae": 23.6,
+    "r2": 0.8864
+   },
+   {
+    "modelo": "Ridge",
+    "rmse": 31.93,
+    "mae": 23.54,
+    "r2": 0.8866
+   },
+   {
+    "modelo": "Poisson",
+    "rmse": 29.88,
+    "mae": 20.17,
+    "r2": 0.8997
+   },
+   {
+    "modelo": "Random Forest",
+    "rmse": 24.63,
+    "mae": 16.96,
+    "r2": 0.9317
+   },
+   {
+    "modelo": "HistGradientBoosting",
+    "rmse": 22.69,
+    "mae": 16.37,
+    "r2": 0.9424
+   },
+   {
+    "modelo": "Voting 35/65",
+    "rmse": 22.15,
+    "mae": 15.66,
+    "r2": 0.9453
+   }
+  ],
+  "puntos": [
+   {
+    "real": 75,
+    "predicho": 69.5,
+    "distrito": "Usera"
+   },
+   {
+    "real": 158,
+    "predicho": 145.6,
+    "distrito": "Fuencarral-El Pardo"
+   },
+   {
+    "real": 38,
+    "predicho": 46.8,
+    "distrito": "Barajas"
+   },
+   {
+    "real": 168,
+    "predicho": 199.1,
+    "distrito": "Chamberí"
+   },
+   {
+    "real": 122,
+    "predicho": 111.8,
+    "distrito": "San Blas-Canillejas"
+   },
+   {
+    "real": 39,
+    "predicho": 50.1,
+    "distrito": "Retiro"
+   },
+   {
+    "real": 174,
+    "predicho": 197.9,
+    "distrito": "Moncloa-Aravaca"
+   },
+   {
+    "real": 127,
+    "predicho": 122.5,
+    "distrito": "Usera"
+   },
+   {
+    "real": 72,
+    "predicho": 81.9,
+    "distrito": "Latina"
+   },
+   {
+    "real": 54,
+    "predicho": 35.7,
+    "distrito": "Fuencarral-El Pardo"
+   },
+   {
+    "real": 97,
+    "predicho": 109.6,
+    "distrito": "Puente de Vallecas"
+   },
+   {
+    "real": 208,
+    "predicho": 229.6,
+    "distrito": "Tetuán"
+   },
+   {
+    "real": 196,
+    "predicho": 188.7,
+    "distrito": "Salamanca"
+   },
+   {
+    "real": 46,
+    "predicho": 68.0,
+    "distrito": "Ciudad Lineal"
+   },
+   {
+    "real": 154,
+    "predicho": 162.3,
+    "distrito": "Latina"
+   },
+   {
+    "real": 115,
+    "predicho": 116.9,
+    "distrito": "Fuencarral-El Pardo"
+   },
+   {
+    "real": 84,
+    "predicho": 80.8,
+    "distrito": "Vicálvaro"
+   },
+   {
+    "real": 114,
+    "predicho": 104.2,
+    "distrito": "Carabanchel"
+   },
+   {
+    "real": 166,
+    "predicho": 166.9,
+    "distrito": "Usera"
+   },
+   {
+    "real": 523,
+    "predicho": 522.4,
+    "distrito": "Centro"
+   },
+   {
+    "real": 107,
+    "predicho": 104.9,
+    "distrito": "Retiro"
+   },
+   {
+    "real": 155,
+    "predicho": 155.5,
+    "distrito": "Ciudad Lineal"
+   },
+   {
+    "real": 192,
+    "predicho": 168.8,
+    "distrito": "Retiro"
+   },
+   {
+    "real": 107,
+    "predicho": 117.7,
+    "distrito": "Hortaleza"
+   },
+   {
+    "real": 75,
+    "predicho": 68.6,
+    "distrito": "Vicálvaro"
+   },
+   {
+    "real": 72,
+    "predicho": 73.1,
+    "distrito": "Villa de Vallecas"
+   },
+   {
+    "real": 172,
+    "predicho": 185.1,
+    "distrito": "San Blas-Canillejas"
+   },
+   {
+    "real": 94,
+    "predicho": 93.9,
+    "distrito": "Villa de Vallecas"
+   },
+   {
+    "real": 69,
+    "predicho": 72.3,
+    "distrito": "Moncloa-Aravaca"
+   },
+   {
+    "real": 42,
+    "predicho": 54.6,
+    "distrito": "Moratalaz"
+   },
+   {
+    "real": 350,
+    "predicho": 383.7,
+    "distrito": "Centro"
+   },
+   {
+    "real": 191,
+    "predicho": 177.4,
+    "distrito": "Puente de Vallecas"
+   },
+   {
+    "real": 57,
+    "predicho": 73.2,
+    "distrito": "Villa de Vallecas"
+   },
+   {
+    "real": 127,
+    "predicho": 141.2,
+    "distrito": "San Blas-Canillejas"
+   },
+   {
+    "real": 102,
+    "predicho": 137.4,
+    "distrito": "Villaverde"
+   },
+   {
+    "real": 155,
+    "predicho": 98.7,
+    "distrito": "Chamberí"
+   },
+   {
+    "real": 159,
+    "predicho": 179.0,
+    "distrito": "Moncloa-Aravaca"
+   },
+   {
+    "real": 90,
+    "predicho": 122.7,
+    "distrito": "Hortaleza"
+   },
+   {
+    "real": 188,
+    "predicho": 167.4,
+    "distrito": "Chamartín"
+   },
+   {
+    "real": 178,
+    "predicho": 152.4,
+    "distrito": "Fuencarral-El Pardo"
+   },
+   {
+    "real": 120,
+    "predicho": 126.0,
+    "distrito": "Chamberí"
+   },
+   {
+    "real": 299,
+    "predicho": 246.3,
+    "distrito": "Puente de Vallecas"
+   },
+   {
+    "real": 107,
+    "predicho": 89.8,
+    "distrito": "Moratalaz"
+   },
+   {
+    "real": 38,
+    "predicho": 35.9,
+    "distrito": "Fuencarral-El Pardo"
+   },
+   {
+    "real": 63,
+    "predicho": 73.0,
+    "distrito": "Arganzuela"
+   },
+   {
+    "real": 44,
+    "predicho": 46.2,
+    "distrito": "Villa de Vallecas"
+   },
+   {
+    "real": 302,
+    "predicho": 367.4,
+    "distrito": "Centro"
+   },
+   {
+    "real": 147,
+    "predicho": 131.0,
+    "distrito": "Tetuán"
+   },
+   {
+    "real": 91,
+    "predicho": 82.1,
+    "distrito": "Salamanca"
+   },
+   {
+    "real": 286,
+    "predicho": 312.8,
+    "distrito": "Centro"
+   },
+   {
+    "real": 52,
+    "predicho": 55.5,
+    "distrito": "San Blas-Canillejas"
+   },
+   {
+    "real": 65,
+    "predicho": 66.2,
+    "distrito": "Barajas"
+   },
+   {
+    "real": 84,
+    "predicho": 81.8,
+    "distrito": "Vicálvaro"
+   },
+   {
+    "real": 235,
+    "predicho": 243.0,
+    "distrito": "Latina"
+   },
+   {
+    "real": 202,
+    "predicho": 206.3,
+    "distrito": "Arganzuela"
+   },
+   {
+    "real": 24,
+    "predicho": 16.2,
+    "distrito": "Barajas"
+   },
+   {
+    "real": 186,
+    "predicho": 187.5,
+    "distrito": "Salamanca"
+   },
+   {
+    "real": 133,
+    "predicho": 88.9,
+    "distrito": "Chamberí"
+   },
+   {
+    "real": 300,
+    "predicho": 282.8,
+    "distrito": "Carabanchel"
+   },
+   {
+    "real": 106,
+    "predicho": 112.7,
+    "distrito": "San Blas-Canillejas"
+   },
+   {
+    "real": 40,
+    "predicho": 49.8,
+    "distrito": "Retiro"
+   },
+   {
+    "real": 55,
+    "predicho": 62.5,
+    "distrito": "Usera"
+   },
+   {
+    "real": 78,
+    "predicho": 64.3,
+    "distrito": "Moratalaz"
+   },
+   {
+    "real": 176,
+    "predicho": 156.4,
+    "distrito": "Latina"
+   },
+   {
+    "real": 145,
+    "predicho": 138.0,
+    "distrito": "Ciudad Lineal"
+   },
+   {
+    "real": 137,
+    "predicho": 123.8,
+    "distrito": "Arganzuela"
+   },
+   {
+    "real": 168,
+    "predicho": 171.2,
+    "distrito": "Retiro"
+   },
+   {
+    "real": 177,
+    "predicho": 178.7,
+    "distrito": "Moncloa-Aravaca"
+   },
+   {
+    "real": 436,
+    "predicho": 426.4,
+    "distrito": "Centro"
+   },
+   {
+    "real": 53,
+    "predicho": 47.6,
+    "distrito": "Barajas"
+   },
+   {
+    "real": 123,
+    "predicho": 108.8,
+    "distrito": "Fuencarral-El Pardo"
+   },
+   {
+    "real": 70,
+    "predicho": 84.8,
+    "distrito": "Hortaleza"
+   },
+   {
+    "real": 82,
+    "predicho": 97.3,
+    "distrito": "Salamanca"
+   },
+   {
+    "real": 87,
+    "predicho": 84.8,
+    "distrito": "Moratalaz"
+   },
+   {
+    "real": 122,
+    "predicho": 142.6,
+    "distrito": "Usera"
+   },
+   {
+    "real": 79,
+    "predicho": 96.4,
+    "distrito": "Tetuán"
+   },
+   {
+    "real": 54,
+    "predicho": 60.4,
+    "distrito": "Chamartín"
+   },
+   {
+    "real": 111,
+    "predicho": 119.6,
+    "distrito": "Fuencarral-El Pardo"
+   },
+   {
+    "real": 94,
+    "predicho": 98.1,
+    "distrito": "Villa de Vallecas"
+   },
+   {
+    "real": 68,
+    "predicho": 78.7,
+    "distrito": "Arganzuela"
+   },
+   {
+    "real": 20,
+    "predicho": 40.0,
+    "distrito": "Hortaleza"
+   },
+   {
+    "real": 163,
+    "predicho": 165.0,
+    "distrito": "San Blas-Canillejas"
+   },
+   {
+    "real": 273,
+    "predicho": 242.0,
+    "distrito": "Salamanca"
+   },
+   {
+    "real": 214,
+    "predicho": 246.6,
+    "distrito": "Puente de Vallecas"
+   },
+   {
+    "real": 23,
+    "predicho": 27.5,
+    "distrito": "Vicálvaro"
+   },
+   {
+    "real": 274,
+    "predicho": 268.1,
+    "distrito": "Carabanchel"
+   },
+   {
+    "real": 70,
+    "predicho": 76.4,
+    "distrito": "Barajas"
+   },
+   {
+    "real": 176,
+    "predicho": 184.3,
+    "distrito": "Carabanchel"
+   },
+   {
+    "real": 82,
+    "predicho": 98.3,
+    "distrito": "Chamartín"
+   },
+   {
+    "real": 57,
+    "predicho": 44.2,
+    "distrito": "Barajas"
+   },
+   {
+    "real": 119,
+    "predicho": 131.7,
+    "distrito": "Tetuán"
+   },
+   {
+    "real": 117,
+    "predicho": 104.1,
+    "distrito": "Villaverde"
+   },
+   {
+    "real": 269,
+    "predicho": 261.5,
+    "distrito": "Puente de Vallecas"
+   },
+   {
+    "real": 232,
+    "predicho": 215.8,
+    "distrito": "Chamartín"
+   },
+   {
+    "real": 131,
+    "predicho": 129.8,
+    "distrito": "Chamartín"
+   },
+   {
+    "real": 61,
+    "predicho": 63.7,
+    "distrito": "Vicálvaro"
+   },
+   {
+    "real": 75,
+    "predicho": 75.4,
+    "distrito": "Vicálvaro"
+   },
+   {
+    "real": 529,
+    "predicho": 488.1,
+    "distrito": "Centro"
+   },
+   {
+    "real": 59,
+    "predicho": 48.3,
+    "distrito": "Retiro"
+   },
+   {
+    "real": 191,
+    "predicho": 153.6,
+    "distrito": "Ciudad Lineal"
+   },
+   {
+    "real": 58,
+    "predicho": 62.3,
+    "distrito": "San Blas-Canillejas"
+   },
+   {
+    "real": 112,
+    "predicho": 118.0,
+    "distrito": "Moncloa-Aravaca"
+   },
+   {
+    "real": 455,
+    "predicho": 447.1,
+    "distrito": "Centro"
+   },
+   {
+    "real": 109,
+    "predicho": 149.5,
+    "distrito": "Salamanca"
+   },
+   {
+    "real": 247,
+    "predicho": 221.4,
+    "distrito": "Salamanca"
+   },
+   {
+    "real": 152,
+    "predicho": 119.4,
+    "distrito": "San Blas-Canillejas"
+   },
+   {
+    "real": 153,
+    "predicho": 137.1,
+    "distrito": "Chamberí"
+   },
+   {
+    "real": 137,
+    "predicho": 146.3,
+    "distrito": "Villaverde"
+   },
+   {
+    "real": 162,
+    "predicho": 127.0,
+    "distrito": "Ciudad Lineal"
+   },
+   {
+    "real": 102,
+    "predicho": 112.8,
+    "distrito": "Puente de Vallecas"
+   },
+   {
+    "real": 74,
+    "predicho": 88.7,
+    "distrito": "Moratalaz"
+   },
+   {
+    "real": 18,
+    "predicho": 17.2,
+    "distrito": "Vicálvaro"
+   },
+   {
+    "real": 160,
+    "predicho": 123.6,
+    "distrito": "Arganzuela"
+   },
+   {
+    "real": 112,
+    "predicho": 118.7,
+    "distrito": "Villa de Vallecas"
+   },
+   {
+    "real": 113,
+    "predicho": 120.7,
+    "distrito": "Carabanchel"
+   },
+   {
+    "real": 253,
+    "predicho": 253.7,
+    "distrito": "Carabanchel"
+   },
+   {
+    "real": 23,
+    "predicho": 39.0,
+    "distrito": "Villa de Vallecas"
+   },
+   {
+    "real": 149,
+    "predicho": 119.4,
+    "distrito": "Villaverde"
+   },
+   {
+    "real": 550,
+    "predicho": 541.3,
+    "distrito": "Centro"
+   },
+   {
+    "real": 76,
+    "predicho": 93.8,
+    "distrito": "Latina"
+   },
+   {
+    "real": 68,
+    "predicho": 72.4,
+    "distrito": "Moncloa-Aravaca"
+   },
+   {
+    "real": 73,
+    "predicho": 71.6,
+    "distrito": "Villa de Vallecas"
+   },
+   {
+    "real": 45,
+    "predicho": 34.2,
+    "distrito": "Hortaleza"
+   },
+   {
+    "real": 135,
+    "predicho": 119.0,
+    "distrito": "Usera"
+   },
+   {
+    "real": 163,
+    "predicho": 157.8,
+    "distrito": "Moncloa-Aravaca"
+   },
+   {
+    "real": 83,
+    "predicho": 95.7,
+    "distrito": "Hortaleza"
+   },
+   {
+    "real": 190,
+    "predicho": 202.3,
+    "distrito": "Ciudad Lineal"
+   },
+   {
+    "real": 137,
+    "predicho": 178.7,
+    "distrito": "Chamberí"
+   },
+   {
+    "real": 202,
+    "predicho": 197.8,
+    "distrito": "Latina"
+   },
+   {
+    "real": 583,
+    "predicho": 537.8,
+    "distrito": "Centro"
+   },
+   {
+    "real": 148,
+    "predicho": 139.5,
+    "distrito": "Retiro"
+   },
+   {
+    "real": 113,
+    "predicho": 110.5,
+    "distrito": "Ciudad Lineal"
+   },
+   {
+    "real": 20,
+    "predicho": 31.4,
+    "distrito": "Moratalaz"
+   },
+   {
+    "real": 80,
+    "predicho": 74.5,
+    "distrito": "Ciudad Lineal"
+   },
+   {
+    "real": 148,
+    "predicho": 143.5,
+    "distrito": "Moncloa-Aravaca"
+   },
+   {
+    "real": 77,
+    "predicho": 76.0,
+    "distrito": "Chamartín"
+   },
+   {
+    "real": 137,
+    "predicho": 150.7,
+    "distrito": "Hortaleza"
+   },
+   {
+    "real": 173,
+    "predicho": 162.4,
+    "distrito": "Chamartín"
+   },
+   {
+    "real": 200,
+    "predicho": 202.2,
+    "distrito": "Chamberí"
+   },
+   {
+    "real": 556,
+    "predicho": 492.7,
+    "distrito": "Centro"
+   },
+   {
+    "real": 134,
+    "predicho": 159.6,
+    "distrito": "Chamberí"
+   },
+   {
+    "real": 105,
+    "predicho": 116.3,
+    "distrito": "Villa de Vallecas"
+   },
+   {
+    "real": 119,
+    "predicho": 125.8,
+    "distrito": "Salamanca"
+   },
+   {
+    "real": 255,
+    "predicho": 241.8,
+    "distrito": "Moncloa-Aravaca"
+   },
+   {
+    "real": 156,
+    "predicho": 177.1,
+    "distrito": "Chamberí"
+   },
+   {
+    "real": 80,
+    "predicho": 84.5,
+    "distrito": "Villa de Vallecas"
+   },
+   {
+    "real": 135,
+    "predicho": 88.8,
+    "distrito": "Chamberí"
+   },
+   {
+    "real": 243,
+    "predicho": 253.7,
+    "distrito": "Carabanchel"
+   },
+   {
+    "real": 154,
+    "predicho": 178.1,
+    "distrito": "Salamanca"
+   },
+   {
+    "real": 158,
+    "predicho": 162.2,
+    "distrito": "San Blas-Canillejas"
+   },
+   {
+    "real": 181,
+    "predicho": 159.4,
+    "distrito": "Latina"
+   },
+   {
+    "real": 22,
+    "predicho": 23.5,
+    "distrito": "Barajas"
+   },
+   {
+    "real": 50,
+    "predicho": 43.3,
+    "distrito": "Barajas"
+   },
+   {
+    "real": 109,
+    "predicho": 109.0,
+    "distrito": "Villa de Vallecas"
+   },
+   {
+    "real": 65,
+    "predicho": 58.6,
+    "distrito": "Vicálvaro"
+   },
+   {
+    "real": 92,
+    "predicho": 100.6,
+    "distrito": "Villaverde"
+   },
+   {
+    "real": 122,
+    "predicho": 120.4,
+    "distrito": "Arganzuela"
+   },
+   {
+    "real": 57,
+    "predicho": 62.2,
+    "distrito": "Villaverde"
+   },
+   {
+    "real": 153,
+    "predicho": 146.5,
+    "distrito": "Villaverde"
+   },
+   {
+    "real": 130,
+    "predicho": 152.8,
+    "distrito": "Carabanchel"
+   },
+   {
+    "real": 64,
+    "predicho": 51.7,
+    "distrito": "Ciudad Lineal"
+   },
+   {
+    "real": 42,
+    "predicho": 56.7,
+    "distrito": "Vicálvaro"
+   },
+   {
+    "real": 138,
+    "predicho": 144.7,
+    "distrito": "Retiro"
+   },
+   {
+    "real": 138,
+    "predicho": 155.2,
+    "distrito": "Usera"
+   },
+   {
+    "real": 254,
+    "predicho": 200.8,
+    "distrito": "Arganzuela"
+   },
+   {
+    "real": 75,
+    "predicho": 99.3,
+    "distrito": "Retiro"
+   },
+   {
+    "real": 55,
+    "predicho": 77.2,
+    "distrito": "Moratalaz"
+   },
+   {
+    "real": 166,
+    "predicho": 150.4,
+    "distrito": "Usera"
+   },
+   {
+    "real": 132,
+    "predicho": 119.0,
+    "distrito": "Hortaleza"
+   },
+   {
+    "real": 219,
+    "predicho": 228.0,
+    "distrito": "Ciudad Lineal"
+   },
+   {
+    "real": 174,
+    "predicho": 184.5,
+    "distrito": "Latina"
+   },
+   {
+    "real": 222,
+    "predicho": 199.8,
+    "distrito": "Fuencarral-El Pardo"
+   },
+   {
+    "real": 222,
+    "predicho": 217.2,
+    "distrito": "Arganzuela"
+   },
+   {
+    "real": 127,
+    "predicho": 142.8,
+    "distrito": "Puente de Vallecas"
+   },
+   {
+    "real": 182,
+    "predicho": 213.4,
+    "distrito": "Chamartín"
+   },
+   {
+    "real": 175,
+    "predicho": 209.4,
+    "distrito": "Tetuán"
+   },
+   {
+    "real": 46,
+    "predicho": 45.7,
+    "distrito": "Villaverde"
+   },
+   {
+    "real": 204,
+    "predicho": 203.1,
+    "distrito": "Fuencarral-El Pardo"
+   },
+   {
+    "real": 233,
+    "predicho": 247.8,
+    "distrito": "Arganzuela"
+   },
+   {
+    "real": 183,
+    "predicho": 181.1,
+    "distrito": "Arganzuela"
+   },
+   {
+    "real": 110,
+    "predicho": 86.2,
+    "distrito": "Salamanca"
+   },
+   {
+    "real": 227,
+    "predicho": 237.9,
+    "distrito": "Puente de Vallecas"
+   },
+   {
+    "real": 186,
+    "predicho": 202.7,
+    "distrito": "Ciudad Lineal"
+   },
+   {
+    "real": 38,
+    "predicho": 19.0,
+    "distrito": "Moratalaz"
+   },
+   {
+    "real": 125,
+    "predicho": 127.7,
+    "distrito": "Chamberí"
+   },
+   {
+    "real": 17,
+    "predicho": 25.2,
+    "distrito": "Vicálvaro"
+   },
+   {
+    "real": 272,
+    "predicho": 285.7,
+    "distrito": "Puente de Vallecas"
+   },
+   {
+    "real": 53,
+    "predicho": 58.5,
+    "distrito": "Moratalaz"
+   },
+   {
+    "real": 93,
+    "predicho": 75.8,
+    "distrito": "San Blas-Canillejas"
+   },
+   {
+    "real": 263,
+    "predicho": 247.6,
+    "distrito": "Puente de Vallecas"
+   },
+   {
+    "real": 64,
+    "predicho": 48.7,
+    "distrito": "Vicálvaro"
+   },
+   {
+    "real": 187,
+    "predicho": 216.8,
+    "distrito": "Latina"
+   },
+   {
+    "real": 97,
+    "predicho": 99.5,
+    "distrito": "Villaverde"
+   },
+   {
+    "real": 161,
+    "predicho": 169.0,
+    "distrito": "Usera"
+   },
+   {
+    "real": 50,
+    "predicho": 48.6,
+    "distrito": "Villaverde"
+   },
+   {
+    "real": 163,
+    "predicho": 174.5,
+    "distrito": "Moncloa-Aravaca"
+   },
+   {
+    "real": 200,
+    "predicho": 174.5,
+    "distrito": "San Blas-Canillejas"
+   },
+   {
+    "real": 85,
+    "predicho": 112.1,
+    "distrito": "Tetuán"
+   },
+   {
+    "real": 150,
+    "predicho": 155.0,
+    "distrito": "Puente de Vallecas"
+   },
+   {
+    "real": 32,
+    "predicho": 31.9,
+    "distrito": "Hortaleza"
+   },
+   {
+    "real": 204,
+    "predicho": 184.8,
+    "distrito": "Tetuán"
+   },
+   {
+    "real": 226,
+    "predicho": 243.5,
+    "distrito": "Tetuán"
+   }
+  ],
+  "importancia": [
+   {
+    "variable": "Distrito Centro",
+    "aumento_rmse": 62.9
+   },
+   {
+    "variable": "Franja de tarde",
+    "aumento_rmse": 49.3
+   },
+   {
+    "variable": "Franja de noche",
+    "aumento_rmse": 33.9
+   },
+   {
+    "variable": "Población",
+    "aumento_rmse": 18.6
+   },
+   {
+    "variable": "Franja de mañana",
+    "aumento_rmse": 16.9
+   },
+   {
+    "variable": "Hospitales por 100.000 hab.",
+    "aumento_rmse": 7.1
+   },
+   {
+    "variable": "Comisarías",
+    "aumento_rmse": 4.5
+   },
+   {
+    "variable": "Densidad de población",
+    "aumento_rmse": 2.2
+   }
+  ],
+  "conclusiones": [
+   "El modelo estima cuántas intervenciones habrá en un distrito, un mes y una franja horaria con un error medio de 14 intervenciones (9,8 % del volumen real).",
+   "Los modelos de árboles superan a los lineales: la demanda depende de combinaciones de distrito y hora, no de efectos que se suman.",
+   "Centro y la franja horaria son lo que más pesa. Los mayores errores también están en Centro, donde la población presente no es la empadronada.",
+   "No predice días concretos: el dato abierto solo trae mes y hora. Falta comprobarlo con meses posteriores a los de entrenamiento."
+  ]
+ },
+ "gravedad": {
+  "titulo": "Gravedad de los accidentes",
+  "fuente": "1_2_severity/modelling.ipynb",
+  "modelo": "Explainable Boosting Machine (EBM)",
+  "muestra": {
+   "accidentes": 1945,
+   "graves": 39,
+   "train_graves": 31,
+   "test_graves": 8
+  },
+  "metricas": {
+   "pr_auc_cv": 0.235,
+   "pr_auc_cv_sd": 0.125,
+   "tasa_base": 0.02,
+   "pr_auc_test": 0.1,
+   "ic_test": [
+    0.031,
+    0.295
+   ],
+   "graves_detectados": 5,
+   "graves_test": 8,
+   "avisos": 66,
+   "test": 389
+  },
+  "validacion": [
+   {
+    "modelo": "EBM",
+    "pr_auc": 0.235
+   },
+   {
+    "modelo": "Regresión logística",
+    "pr_auc": 0.197
+   },
+   {
+    "modelo": "ExtraTrees",
+    "pr_auc": 0.194
+   },
+   {
+    "modelo": "Random Forest",
+    "pr_auc": 0.188
+   },
+   {
+    "modelo": "CatBoost",
+    "pr_auc": 0.183
+   },
+   {
+    "modelo": "LightGBM",
+    "pr_auc": 0.105
+   },
+   {
+    "modelo": "Naive Bayes",
+    "pr_auc": 0.063
+   }
+  ],
+  "factores": [
+   {
+    "factor": "Moto implicada",
+    "con": 8.4,
+    "sin": 0.6,
+    "odds": 11.23,
+    "ic": [
+     6.15,
+     21.97
+    ]
+   },
+   {
+    "factor": "Noche (22–5 h)",
+    "con": 6.2,
+    "sin": 1.5,
+    "odds": 3.26,
+    "ic": [
+     1.49,
+     6.33
+    ]
+   },
+   {
+    "factor": "Colisión por alcance",
+    "con": 1.1,
+    "sin": 3.2,
+    "odds": 0.63,
+    "ic": [
+     0.32,
+     1.16
+    ]
+   },
+   {
+    "factor": "Tráfico denso",
+    "con": 0.7,
+    "sin": 2.5,
+    "odds": 0.38,
+    "ic": [
+     0.17,
+     0.74
+    ]
+   }
+  ],
+  "conclusiones": [
+   "Solo 39 de 1.945 accidentes son graves (2 %). El EBM llega a una PR-AUC de 0,235, unas doce veces la tasa base, pero con 31 casos graves para aprender el margen es amplio (±0,125).",
+   "En el test detecta 5 de los 8 graves avisando en 66 de 389 accidentes.",
+   "Dos factores de riesgo se sostienen con todos los métodos: que haya una moto implicada (8,4 % de graves frente a 0,6 %) y que sea de noche (6,2 % frente a 1,5 %).",
+   "El tráfico denso y las colisiones por alcance van asociados a menos gravedad. Con firme mojado no hubo ningún grave en 163 accidentes: no permite estimar un efecto."
+  ]
+ },
+ "segmentacion": {
+  "titulo": "Segmentación de distritos",
+  "fuente": "1_3_clustering/segmentacion_final_distritos.ipynb y datos/",
+  "modelo": "KMeans, k = 3, 9 variables",
+  "metricas": {
+   "silueta": 0.275,
+   "distritos": 21,
+   "correlacion_densidad_tiempo": -0.87,
+   "ari_sin_centro": 1.0,
+   "ari_ward": 0.331
+  },
+  "grupos": [
+   {
+    "grupo": "Denso y vulnerable",
+    "distritos": 9,
+    "nombres": [
+     "Arganzuela",
+     "Carabanchel",
+     "Centro",
+     "Ciudad Lineal",
+     "Latina",
+     "Puente de Vallecas",
+     "Tetuán",
+     "Usera",
+     "Villaverde"
+    ],
+    "activaciones": 83261,
+    "renta": 32900,
+    "densidad": 18800,
+    "mayores": 18.1,
+    "por_1000": 51.9,
+    "tiempo": 7.7
+   },
+   {
+    "grupo": "Acomodado y envejecido",
+    "distritos": 5,
+    "nombres": [
+     "Chamartín",
+     "Chamberí",
+     "Moratalaz",
+     "Retiro",
+     "Salamanca"
+    ],
+    "activaciones": 29203,
+    "renta": 56400,
+    "densidad": 22000,
+    "mayores": 24.7,
+    "por_1000": 43.9,
+    "tiempo": 6.9
+   },
+   {
+    "grupo": "Periférico y disperso",
+    "distritos": 7,
+    "nombres": [
+     "Barajas",
+     "Fuencarral-El Pardo",
+     "Hortaleza",
+     "Moncloa-Aravaca",
+     "San Blas-Canillejas",
+     "Vicálvaro",
+     "Villa de Vallecas"
+    ],
+    "activaciones": 33502,
+    "renta": 42600,
+    "densidad": 3300,
+    "mayores": 15.9,
+    "por_1000": 38.0,
+    "tiempo": 9.3
+   }
+  ],
+  "puntos": [
+   {
+    "distrito": "Centro",
+    "grupo": 0,
+    "densidad": 28.6,
+    "tiempo": 7.2
+   },
+   {
+    "distrito": "Arganzuela",
+    "grupo": 0,
+    "densidad": 24.0,
+    "tiempo": 6.8
+   },
+   {
+    "distrito": "Retiro",
+    "grupo": 1,
+    "densidad": 22.0,
+    "tiempo": 6.5
+   },
+   {
+    "distrito": "Salamanca",
+    "grupo": 1,
+    "densidad": 27.3,
+    "tiempo": 6.5
+   },
+   {
+    "distrito": "Chamartín",
+    "grupo": 1,
+    "densidad": 15.9,
+    "tiempo": 7.2
+   },
+   {
+    "distrito": "Tetuán",
+    "grupo": 0,
+    "densidad": 28.9,
+    "tiempo": 6.9
+   },
+   {
+    "distrito": "Chamberí",
+    "grupo": 1,
+    "densidad": 29.4,
+    "tiempo": 6.5
+   },
+   {
+    "distrito": "Fuencarral-El Pardo",
+    "grupo": 2,
+    "densidad": 1.0,
+    "tiempo": 9.5
+   },
+   {
+    "distrito": "Moncloa-Aravaca",
+    "grupo": 2,
+    "densidad": 2.7,
+    "tiempo": 7.7
+   },
+   {
+    "distrito": "Latina",
+    "grupo": 0,
+    "densidad": 9.2,
+    "tiempo": 8.1
+   },
+   {
+    "distrito": "Carabanchel",
+    "grupo": 0,
+    "densidad": 18.3,
+    "tiempo": 8.1
+   },
+   {
+    "distrito": "Usera",
+    "grupo": 0,
+    "densidad": 17.7,
+    "tiempo": 8.0
+   },
+   {
+    "distrito": "Puente de Vallecas",
+    "grupo": 0,
+    "densidad": 16.3,
+    "tiempo": 7.5
+   },
+   {
+    "distrito": "Moratalaz",
+    "grupo": 1,
+    "densidad": 15.2,
+    "tiempo": 7.8
+   },
+   {
+    "distrito": "Ciudad Lineal",
+    "grupo": 0,
+    "densidad": 18.9,
+    "tiempo": 7.7
+   },
+   {
+    "distrito": "Hortaleza",
+    "grupo": 2,
+    "densidad": 6.8,
+    "tiempo": 8.6
+   },
+   {
+    "distrito": "Villaverde",
+    "grupo": 0,
+    "densidad": 7.7,
+    "tiempo": 9.1
+   },
+   {
+    "distrito": "Villa de Vallecas",
+    "grupo": 2,
+    "densidad": 2.2,
+    "tiempo": 10.0
+   },
+   {
+    "distrito": "Vicálvaro",
+    "grupo": 2,
+    "densidad": 2.1,
+    "tiempo": 9.8
+   },
+   {
+    "distrito": "San Blas-Canillejas",
+    "grupo": 2,
+    "densidad": 7.3,
+    "tiempo": 8.5
+   },
+   {
+    "distrito": "Barajas",
+    "grupo": 2,
+    "densidad": 1.2,
+    "tiempo": 10.7
+   }
+  ],
+  "conclusiones": [
+   "Los 21 distritos se reparten en tres perfiles: denso y vulnerable (9), acomodado y envejecido (5) y periférico y disperso (7).",
+   "El grupo denso concentra el 57 % de las activaciones. Centro, con 141 por 1.000 residentes, triplica la media.",
+   "Cuanto más denso es el distrito, antes llega el SAMUR: de 6,5 minutos en Chamberí a 10,7 en Barajas.",
+   "Los grupos son exploratorios: la silueta es 0,27 y cambian con otro algoritmo (ARI 0,33 frente a Ward). No se ve que más vulnerabilidad traiga más emergencias."
+  ]
+ },
+ "rag": {
+  "titulo": "Agente de consulta (RAG)",
+  "fuente": "README.md, caso 2.1, y 2_1_rag/evaluacion/",
+  "modelo": "Claude Opus 5.5 con cinco herramientas y un juez",
+  "metricas": {
+   "partes": 1962,
+   "pasajes": 3617,
+   "documentos": 6,
+   "correctas": 16,
+   "preguntas": 16,
+   "segundos": 18
+  },
+  "evaluacion": [
+   {
+    "prueba": "Preguntas que el agente responde bien",
+    "antes": "11 de 16",
+    "ahora": "16 de 16"
+   },
+   {
+    "prueba": "Consultas con un pasaje pertinente entre los 6 primeros",
+    "antes": "19 de 24",
+    "ahora": "21 de 24"
+   },
+   {
+    "prueba": "Consultas ajenas que devuelven algún pasaje",
+    "antes": "0 de 12",
+    "ahora": "0 de 12"
+   },
+   {
+    "prueba": "Errores puestos a propósito que detecta el juez",
+    "antes": "—",
+    "ahora": "30 de 30"
+   },
+   {
+    "prueba": "Respuestas correctas que el juez rechaza",
+    "antes": "—",
+    "ahora": "1 de 14"
+   },
+   {
+    "prueba": "Tiempo mediano por pregunta",
+    "antes": "11 s",
+    "ahora": "18 s"
+   }
+  ],
+  "conclusiones": [
+   "Las cifras salen de un recuento exacto sobre los 1.962 partes, no del modelo: las cinco preguntas de contar que antes fallaban ahora se responden.",
+   "Cada paso de actuación cita la página del procedimiento oficial y un segundo agente comprueba la respuesta contra las fuentes antes de enseñarla.",
+   "La comprobación cuesta tiempo: 18 segundos de mediana y alrededor de un minuto cuando el juez pide una corrección.",
+   "Los conjuntos de prueba son pequeños y se usaron para ajustar el sistema. Falta la revisión de personal sanitario."
+  ]
+ },
+ "triaje": {
+  "titulo": "Agente de triaje",
+  "fuente": "2_2_triage/ y cleaning/limpieza_tipos_emergencia.py",
+  "modelo": "Una llamada al LLM elige el tipo; el catálogo fija la prioridad",
+  "metricas": {
+   "tipos": 39,
+   "con_medico": 32,
+   "relatos": 141,
+   "claros": 117,
+   "ambiguos": 16,
+   "no_emergencia": 8
+  },
+  "catalogo": [
+   {
+    "categoria": "Médica",
+    "alta": 10,
+    "media": 1,
+    "baja": 2
+   },
+   {
+    "categoria": "Trauma",
+    "alta": 9,
+    "media": 4,
+    "baja": 0
+   },
+   {
+    "categoria": "Intoxicación",
+    "alta": 2,
+    "media": 2,
+    "baja": 0
+   },
+   {
+    "categoria": "Otros",
+    "alta": 0,
+    "media": 2,
+    "baja": 1
+   },
+   {
+    "categoria": "Psiquiátrica",
+    "alta": 1,
+    "media": 0,
+    "baja": 2
+   },
+   {
+    "categoria": "Violencia/Social",
+    "alta": 0,
+    "media": 3,
+    "baja": 0
+   }
+  ],
+  "evaluado": false,
+  "conclusiones": [
+   "El modelo solo elige el tipo de emergencia. La prioridad, si hace falta médico y el tiempo objetivo se leen del catálogo, así que no puede inventarse una urgencia.",
+   "Si el relato es ambiguo, propone hasta dos preguntas para quien llama. Si la duda sigue, se queda con el tipo más urgente y lo marca como dudoso.",
+   "El catálogo limpio tiene 39 tipos y 22 de ellos son de prioridad alta, con llegada en 6 u 8 minutos.",
+   "La evaluación con los 141 relatos (infra-triaje, coste y latencia) está pendiente de ejecutar con el modelo."
+  ]
+ }
+}

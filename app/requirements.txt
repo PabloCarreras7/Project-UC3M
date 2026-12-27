@@ -1,0 +1,21 @@
+# Lo que necesita la aplicación en producción, con las versiones probadas.
+fastapi==0.142.2
+uvicorn==0.54.0
+pandas==3.0.6
+numpy==2.5.3
+python-dotenv==1.2.4
+# Consulta (caso 2.1)
+anthropic==1.11.0
+deepagents==0.7.22
+langchain==1.4.3
+langchain-anthropic==1.7.5
+langchain-huggingface==1.2.2
+langchain-pinecone==0.2.13
+langchain-text-splitters==1.1.3
+sentence-transformers==6.1.0
+pinecone==7.3.0
+pymupdf==2.2
+pypdfium2==5.15.2
+pillow==13.0.0
+# Triaje (caso 2.2)
+openai==3.26.0
